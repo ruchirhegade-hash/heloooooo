@@ -1,0 +1,10 @@
+{
+  "name": "slime-synth",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Physarum polycephalum living slime-mold simulation wired into a procedural Web Audio generative synthesizer.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

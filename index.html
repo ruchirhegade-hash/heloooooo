@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIME SYNTH — Physarum Polycephalum Sound Lab</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="sim-canvas"></canvas>
+    <canvas id="overlay-canvas"></canvas>
+  </div>
+
+  <!-- Top-left title & live telemetry -->
+  <header class="hud hud-top-left">
+    <div class="brand">
+      <span class="pulse-dot" id="status-dot"></span>
+      <div>
+        <h1>SLIME SYNTH</h1>
+        <p class="subtitle">Physarum polycephalum sound lab</p>
+      </div>
+    </div>
+    <div class="telemetry" id="telemetry">
+      <span id="stat-agents">22.0k</span> agents
+      <span class="sep">·</span>
+      <span id="stat-nodes">9</span> nodes
+      <span class="sep">·</span>
+      <span id="stat-notes">0</span> notes
+      <span class="sep">·</span>
+      <span id="stat-fps">60</span> fps
+    </div>
+  </header>
+
+  <!-- Top-right quick controls -->
+  <div class="hud hud-top-right">
+    <button id="btn-audio" class="pill-btn audio-btn" title="Toggle generative synth (M)">
+      <span class="btn-icon" id="audio-icon">🔇</span>
+      <span id="audio-label">Click Dish for Sound</span>
+    </button>
+    <button id="btn-pause" class="icon-btn" title="Pause / Resume (Space)">⏸</button>
+    <button id="btn-snapshot" class="icon-btn" title="Save PNG Snapshot (S)">📷</button>
+    <button id="btn-toggle-panel" class="icon-btn" title="Toggle Lab Drawer (H)">⚙</button>
+  </div>
+
+  <!-- Collapsible Lab Drawer -->
+  <aside class="hud lab-drawer" id="lab-drawer">
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>Experiments</h2>
+        <button id="btn-mutate" class="mini-btn accent" title="Randomize biology & palette">⚡ Mutate</button>
+      </div>
+      <div class="preset-grid" id="preset-grid"></div>
+    </section>
+
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>Harmonics &amp; Palette</h2>
+      </div>
+      <div class="control-row">
+        <label for="select-scale">Scale</label>
+        <select id="select-scale"></select>
+      </div>
+      <div class="control-row">
+        <label for="slider-volume">Volume</label>
+        <input id="slider-volume" type="range" min="0" max="1" step="0.01" value="0.72" />
+        <span class="val" id="val-volume">72%</span>
+      </div>
+      <div class="palette-row" id="palette-row"></div>
+    </section>
+
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>Biology</h2>
+        <button id="btn-reseed" class="mini-btn" title="Re-seed agents">↻ Reseed</button>
+      </div>
+
+      <div class="control-row">
+        <label>Strains</label>
+        <div class="segmented" id="species-segmented">
+          <button data-species="1" class="active">1</button>
+          <button data-species="2">2</button>
+          <button data-species="3">3</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label for="slider-agents">Agents</label>
+        <input id="slider-agents" type="range" min="4000" max="36000" step="1000" value="22000" />
+        <span class="val" id="val-agents">22k</span>
+      </div>
+
+      <div class="control-row">
+        <label for="slider-sensor-angle">Sensor °</label>
+        <input id="slider-sensor-angle" type="range" min="0.15" max="1.35" step="0.01" value="0.52" />
+        <span class="val" id="val-sensor-angle">30°</span>
+      </div>
+
+      <div class="control-row">
+        <label for="slider-sensor-dist">Reach</label>
+        <input id="slider-sensor-dist" type="range" min="4" max="28" step="0.5" value="11" />
+        <span class="val" id="val-sensor-dist">11.0</span>
+      </div>
+
+      <div class="control-row">
+        <label for="slider-turn-speed">Turn</label>
+        <input id="slider-turn-speed" type="range" min="0.1" max="1.2" step="0.02" value="0.42" />
+        <span class="val" id="val-turn-speed">0.42</span>
+      </div>
+
+      <div class="control-row">
+        <label for="slider-decay">Decay</label>
+        <input id="slider-decay" type="range" min="0.88" max="0.985" step="0.002" value="0.945" />
+        <span class="val" id="val-decay">0.945</span>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="btn-clear-trails" class="mini-btn">Fade Trails</button>
+        <button id="btn-clear-all" class="mini-btn danger">Clear Dish</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Bottom-center tool dock -->
+  <nav class="hud tool-dock" id="tool-dock" aria-label="Lab tools">
+    <button class="tool-btn active" data-tool="node" title="Place or drag harmonic food nodes; right-click to delete (1)">
+      <span class="key">1</span>
+      <span class="tool-label">Feed Note</span>
+    </button>
+    <button class="tool-btn" data-tool="trail" title="Paint attractive pheromone trails (2)">
+      <span class="key">2</span>
+      <span class="tool-label">Pheromone</span>
+    </button>
+    <button class="tool-btn" data-tool="salt" title="Draw repeller salt walls; hold Shift to erase (3)">
+      <span class="key">3</span>
+      <span class="tool-label">Salt Wall</span>
+    </button>
+    <button class="tool-btn" data-tool="spore" title="Inject a live burst of slime spores (4)">
+      <span class="key">4</span>
+      <span class="tool-label">Spore Burst</span>
+    </button>
+  </nav>
+
+  <!-- Subtle toast notification -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
