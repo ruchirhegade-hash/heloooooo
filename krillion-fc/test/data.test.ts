@@ -17,14 +17,17 @@ describe('football prompt dataset integrity', () => {
     }
   });
 
-  it('gives every prompt balanced tiers including tap-in, too-clever, deep-cut, and krillion', () => {
+  it('gives every prompt balanced tiers including tap-in, too-clever, deep-cut, and at least two krillions', () => {
     for (const prompt of ALL_PROMPTS) {
       const tiers = new Set(prompt.answers.map((a) => a.tier));
       expect(tiers.has('tap-in'), `${prompt.id} missing tap-in`).toBe(true);
       expect(tiers.has('too-clever'), `${prompt.id} missing too-clever`).toBe(true);
       expect(tiers.has('deep-cut'), `${prompt.id} missing deep-cut`).toBe(true);
       expect(tiers.has('krillion'), `${prompt.id} missing krillion`).toBe(true);
+      const krillionCount = prompt.answers.filter((a) => a.tier === 'krillion').length;
+      expect(krillionCount, `${prompt.id} needs >=2 krillions`).toBeGreaterThanOrEqual(2);
       expect(prompt.answers.length, `${prompt.id} too few answers`).toBeGreaterThanOrEqual(13);
+      expect(prompt.hint, `${prompt.id} must not contain spoiler hints`).toBeUndefined();
     }
   });
 

@@ -19,6 +19,11 @@ describe('normalizeText & club noise stripping', () => {
     expect(normalizeText('Łukasz & Müller')).toBe('lukasz and muller');
     expect(normalizeText("N'Golo Kanté")).toBe('ngolo kante');
     expect(normalizeText('Saint-Étienne')).toBe('saint etienne');
+    expect(normalizeText('U.S.A.')).toBe('usa');
+    expect(normalizeText('U.S.')).toBe('us');
+    expect(normalizeText('U.A.E.')).toBe('uae');
+    expect(normalizeText('P.S.G.')).toBe('psg');
+    expect(normalizeText('Q.P.R.')).toBe('qpr');
   });
 
   it('strips leading/trailing football club abbreviations without erasing names', () => {
@@ -116,6 +121,59 @@ describe('evaluateAnswer matching & autocorrect', () => {
     expect(evaluateAnswer(getPrompt('wc-hosts'), 'Canada').matched).toBe(true);
     expect(evaluateAnswer(getPrompt('fa-cup-winners'), 'Crystal Palace').matched).toBe(true);
     expect(evaluateAnswer(getPrompt('uel-winners'), 'Aston Villa').matched).toBe(true);
+  });
+
+  it('rejects false-positive autocorrects across players, clubs, and nations', () => {
+    expect(evaluateAnswer(getPrompt('pl-golden-boot'), 'Buffon').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('pl-golden-boot'), 'Hazard').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('pl-title-winners'), 'Kane').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('wc-and-ucl'), 'Kane').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('wc-and-ucl'), 'Ronaldo').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('african-pl-players'), 'Kane').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('african-pl-players'), 'Ali Dia').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('famous-number-10s'), 'Casillas').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('famous-number-10s'), 'Haaland').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('wc-semifinalists'), 'Australia').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('continental-champions'), 'Poland').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('ucl-winners'), 'Inter Miami').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('serie-a-winners'), 'Inter Miami').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('pl-100-club'), 'Best').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('pl-100-club'), 'Bellingham').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('ucl-final-keepers'), 'Kroos').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('ucl-final-keepers'), 'Klose').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('brazilian-el-clasico'), 'Dida').matched).toBe(false);
+    expect(evaluateAnswer(getPrompt('ballon-dor-winners'), 'Luis Suarez').matched).toBe(false);
+  });
+
+  it('matches dotted acronyms, fixed aliases, newly added valid answers, and recalibrated tiers', () => {
+    expect(evaluateAnswer(getPrompt('wc-semifinalists'), 'U.S.A.').entry?.display).toBe('United States');
+    expect(evaluateAnswer(getPrompt('wc-semifinalists'), 'U.S.').tier).toBe('too-clever');
+    expect(evaluateAnswer(getPrompt('wc-semifinalists'), 'Austria').tier).toBe('krillion');
+    expect(evaluateAnswer(getPrompt('wc-never-won'), 'U.A.E.').entry?.display).toBe('United Arab Emirates');
+    expect(evaluateAnswer(getPrompt('ucl-winners'), 'P.S.G.').entry?.display).toBe('Paris Saint-Germain');
+    expect(evaluateAnswer(getPrompt('pl-clubs-ever'), 'Q.P.R.').entry?.display).toBe('Queens Park Rangers');
+
+    expect(evaluateAnswer(getPrompt('wc-final-scorers'), 'Muller').entry?.display).toBe('Gerd Müller');
+    expect(evaluateAnswer(getPrompt('wc-and-ucl'), 'Muller').entry?.display).toBe('Thomas Müller');
+    expect(evaluateAnswer(getPrompt('real-and-barca'), 'Alonso').entry?.display).toBe('Marcos Alonso');
+    expect(evaluateAnswer(getPrompt('ballon-dor-winners'), 'Luis Suarez Miramontes').tier).toBe('krillion');
+    expect(evaluateAnswer(getPrompt('afcon-winners'), 'DRC').entry?.display).toBe('DR Congo');
+    expect(evaluateAnswer(getPrompt('continental-champions'), 'Russia').entry?.display).toBe('Soviet Union');
+    expect(evaluateAnswer(getPrompt('ucl-hat-tricks'), 'Moura').entry?.display).toBe('Lucas Moura');
+    expect(evaluateAnswer(getPrompt('ucl-final-keepers'), 'Becker').entry?.display).toBe('Alisson Becker');
+    expect(evaluateAnswer(getPrompt('african-pl-players'), 'Toure').entry?.display).toBe('Yaya Touré');
+
+    expect(evaluateAnswer(getPrompt('ucl-managers'), 'Luis Carniglia').tier).toBe('krillion');
+    expect(evaluateAnswer(getPrompt('pl-title-winners'), 'David Beckham').matched).toBe(true);
+    expect(evaluateAnswer(getPrompt('pl-title-winners'), 'Schmeichel').entry?.display).toBe('Peter Schmeichel');
+    expect(evaluateAnswer(getPrompt('wc-never-won'), 'Austria').entry?.display).toBe('Austria');
+    expect(evaluateAnswer(getPrompt('wc-never-won'), 'Hungary').entry?.display).toBe('Hungary');
+    expect(evaluateAnswer(getPrompt('top5-league-champions'), 'Genoa').matched).toBe(true);
+    expect(evaluateAnswer(getPrompt('top5-league-champions'), 'Sunderland').matched).toBe(true);
+    expect(evaluateAnswer(getPrompt('pl-100-club'), 'Cristiano Ronaldo').tier).toBe('tap-in');
+    expect(evaluateAnswer(getPrompt('pl-100-club'), 'Erling Haaland').tier).toBe('tap-in');
+    expect(evaluateAnswer(getPrompt('football-derbies'), 'Hell is Real').tier).toBe('too-clever');
+    expect(evaluateAnswer(getPrompt('ucl-final-keepers'), 'Shcmeichel').entry?.display).toBe('Peter Schmeichel');
   });
 });
 

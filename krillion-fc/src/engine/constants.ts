@@ -3,6 +3,7 @@ import type { CategoryId, DepthMilestone, TierId, TierMeta } from '../types.ts';
 export const ROUNDS_PER_MATCH = 7;
 export const PREVIEW_SECONDS = 3;
 export const ANSWER_SECONDS = 25;
+export const WRONG_PENALTY_SECONDS = 2.5;
 export const MAX_POINTS = ROUNDS_PER_MATCH * 100;
 export const MAX_DEPTH_METERS = MAX_POINTS * 10;
 
@@ -23,8 +24,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Offside',
     points: 0,
     depthMeters: 0,
-    symbol: '×',
+    symbol: 'x',
     color: '#ef4444',
+    inkColor: '#ffffff',
     verdict: 'Flag is up. Not on the teamsheet.',
   },
   'tap-in': {
@@ -33,8 +35,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Tap-In',
     points: 10,
     depthMeters: 100,
-    symbol: '1',
-    color: '#8b8b86',
+    symbol: 'T',
+    color: '#9ca3af',
+    inkColor: '#091016',
     verdict: 'Safe finish from two yards out — everyone picks this first.',
   },
   'too-clever': {
@@ -45,6 +48,7 @@ export const TIERS: Record<TierId, TierMeta> = {
     depthMeters: 150,
     symbol: '!',
     color: '#facc15',
+    inkColor: '#091016',
     verdict: 'Yellow card for hipster bait — every trivia nerd reaches for this.',
   },
   squad: {
@@ -53,8 +57,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Squad',
     points: 30,
     depthMeters: 300,
-    symbol: '2',
+    symbol: 'S',
     color: '#22c55e',
+    inkColor: '#091016',
     verdict: 'Dependable shift. Past the casuals, still near the surface.',
   },
   'cult-hero': {
@@ -63,8 +68,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Cult Hero',
     points: 60,
     depthMeters: 600,
-    symbol: '3',
+    symbol: 'C',
     color: '#38bdf8',
+    inkColor: '#091016',
     verdict: 'Streets will never forget. Genuine ball knowledge.',
   },
   'deep-cut': {
@@ -73,8 +79,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Deep Cut',
     points: 85,
     depthMeters: 850,
-    symbol: '4',
+    symbol: 'D',
     color: '#a855f7',
+    inkColor: '#ffffff',
     verdict: 'Proper archive territory. Rare pull.',
   },
   krillion: {
@@ -83,8 +90,9 @@ export const TIERS: Record<TierId, TierMeta> = {
     shortLabel: 'Krillion',
     points: 100,
     depthMeters: 1000,
-    symbol: '★',
+    symbol: 'K',
     color: '#00e5c3',
+    inkColor: '#091016',
     verdict: 'Top corner from forty yards. Mythical ball knowledge.',
   },
 };
@@ -178,4 +186,13 @@ export function getDepthMilestone(depthMeters: number): DepthMilestone {
     }
   }
   return current;
+}
+
+export function getNextDepthMilestone(depthMeters: number): DepthMilestone | null {
+  for (const milestone of DEPTH_MILESTONES) {
+    if (milestone.depth > depthMeters) {
+      return milestone;
+    }
+  }
+  return null;
 }

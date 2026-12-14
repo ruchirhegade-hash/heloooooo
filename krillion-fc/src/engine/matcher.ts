@@ -83,6 +83,7 @@ export function normalizeText(raw: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/\b[a-z](?:\.[a-z])+\.?/g, (m) => m.replace(/\./g, ''))
     .replace(/&/g, ' and ')
     .replace(/['’`]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
@@ -165,11 +166,34 @@ export function damerauLevenshtein(a: string, b: string): number {
 }
 
 function maxAllowedEdits(len: number): number {
-  if (len < 4) return 0;
-  if (len <= 5) return 1;
-  if (len <= 9) return 2;
-  if (len <= 14) return 3;
-  return 4;
+  if (len <= 4) return 0;
+  if (len <= 7) return 1;
+  if (len <= 12) return 2;
+  return 3;
+}
+
+function isFirstCharSafe(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  if (a[0] === b[0]) return true;
+  return a.length >= 2 && b.length >= 2 && a[1] === b[0] && a[0] === b[1];
+}
+
+/**
+ * Allows a 4-char input to match a 5-char target ONLY when the single omitted
+ * character is an internal vowel leaving a vowel-starved typo (<= 1 vowel,
+ * e.g. "mssi" -> "messi"), preventing false positives between distinct
+ * 4/5-letter names like "kane" vs "keane" / "kante" or "klose" vs "klos".
+ */
+function isInternalVowelDrop(shortStr: string, longStr: string): boolean {
+  if (shortStr.length !== 4 || longStr.length !== 5) return false;
+  if (shortStr[0] !== longStr[0]) return false;
+  if (shortStr.replace(/[^aeiou]/g, '').length > 1) return false;
+  for (let i = 1; i < 4; i++) {
+    if ('aeiou'.includes(longStr[i]) && longStr.slice(0, i) + longStr.slice(i + 1) === shortStr) {
+      return true;
+    }
+  }
+  return false;
 }
 
 interface CandidateString {
@@ -335,32 +359,26 @@ export function evaluateAnswer(prompt: FootballPrompt, rawInput: string): MatchR
     if (normCompact.length >= 4 && c.compact.length >= 4) {
       const minLen = Math.min(normCompact.length, c.compact.length);
       const maxLen = Math.max(normCompact.length, c.compact.length);
-      const limit = Math.min(maxAllowedEdits(minLen), Math.ceil(maxLen * 0.34));
+      const ratioLimit = Math.floor(maxLen * 0.22);
+      const limit = Math.min(maxAllowedEdits(minLen), ratioLimit);
       const lenDiff = Math.abs(normCompact.length - c.compact.length);
+      const firstSafe = isFirstCharSafe(normCompact, c.compact);
 
-      if (lenDiff <= limit + 1) {
+      if (lenDiff <= Math.max(limit, 1) + 1) {
         const dist = damerauLevenshtein(normCompact, c.compact);
-        const dedupDist = damerauLevenshtein(normDeduped, c.deduped);
-        const bestDist = Math.min(dist, dedupDist);
+        const vowelDropOk = dist === 1 && isInternalVowelDrop(normCompact, c.compact);
 
-        // Require first character match OR low relative distance for very short words (len 4-5)
-        const shortSafe =
-          minLen > 5 ||
-          bestDist === 0 ||
-          normCompact[0] === c.compact[0] ||
-          (normCompact.length >= 4 && normCompact[1] === c.compact[0] && normCompact[0] === c.compact[1]);
-
-        if (bestDist <= limit && shortSafe) {
-          const score = bestDist / maxLen;
+        if ((dist <= limit && firstSafe && dist / maxLen <= 0.22) || vowelDropOk) {
+          const score = dist / maxLen;
           if (
             !bestAuto ||
             score < bestAuto.score - 0.001 ||
             (Math.abs(score - bestAuto.score) <= 0.001 &&
               TIERS[c.entry.tier].points > TIERS[bestAuto.entry.tier].points)
           ) {
-            bestAuto = { entry: c.entry, score, dist: bestDist };
+            bestAuto = { entry: c.entry, score, dist };
           }
-        } else if (bestDist === limit + 1 && maxLen >= 5) {
+        } else if (firstSafe && dist === limit + 1 && maxLen >= 5 && dist / maxLen <= 0.34) {
           hasNearMiss = true;
         }
       }
@@ -375,19 +393,21 @@ export function evaluateAnswer(prompt: FootballPrompt, rawInput: string): MatchR
       for (let i = 0; i < queryTokens.length; i++) {
         const qt = queryTokens[i];
         const ct = c.tokens[i];
+        const tMin = Math.min(qt.length, ct.length);
         const tMax = Math.max(qt.length, ct.length);
         totalLen += tMax;
 
         if (qt === ct) continue;
-        if (Math.min(qt.length, ct.length) < 3) {
+        if (tMin >= 4 && collapseRepeats(qt) === collapseRepeats(ct)) {
+          totalDist += 1;
+          continue;
+        }
+        if (tMin < 5 || !isFirstCharSafe(qt, ct)) {
           allClose = false;
           break;
         }
-        const d = Math.min(
-          damerauLevenshtein(qt, ct),
-          damerauLevenshtein(collapseRepeats(qt), collapseRepeats(ct)),
-        );
-        const tLimit = Math.max(1, Math.min(2, Math.floor(tMax * 0.35)));
+        const d = damerauLevenshtein(qt, ct);
+        const tLimit = Math.min(maxAllowedEdits(tMin), Math.floor(tMax * 0.22));
         if (d > tLimit) {
           allClose = false;
           break;
@@ -397,7 +417,7 @@ export function evaluateAnswer(prompt: FootballPrompt, rawInput: string): MatchR
 
       if (allClose && totalLen > 0) {
         const score = totalDist / totalLen;
-        if (score <= 0.34) {
+        if (score <= 0.22) {
           if (
             !bestAuto ||
             score < bestAuto.score - 0.001 ||

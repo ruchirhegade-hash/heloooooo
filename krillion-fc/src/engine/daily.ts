@@ -1,7 +1,9 @@
 import type { CategoryId, FootballPrompt } from '../types.ts';
-import { ROUNDS_PER_MATCH } from './constants.ts';
+import { ANSWER_SECONDS, ROUNDS_PER_MATCH } from './constants.ts';
 
 const LAUNCH_DATE_UTC = Date.UTC(2026, 11, 1); // Dec 1, 2026 -> Matchday #1
+const SUDDEN_DEATH_MIN_SECONDS = 15;
+const SUDDEN_DEATH_STEP_ROUNDS = 3;
 
 export function getLocalDateKey(date: Date = new Date()): string {
   const y = date.getFullYear();
@@ -46,16 +48,33 @@ function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   return arr;
 }
 
+function prioritizeUnseen(
+  prompts: readonly FootballPrompt[],
+  recentSet: ReadonlySet<string>,
+  rng: () => number,
+): FootballPrompt[] {
+  if (recentSet.size === 0) {
+    return seededShuffle(prompts, rng);
+  }
+  const unseen = prompts.filter((p) => !recentSet.has(p.id));
+  const seen = prompts.filter((p) => recentSet.has(p.id));
+  return [...seededShuffle(unseen, rng), ...seededShuffle(seen, rng)];
+}
+
 /**
- * Deterministically picks 7 prompts for a given seed/date, guaranteeing
- * coverage across all 5 football categories before adding 2 bonus slots.
+ * Deterministically picks prompts for a given seed/date, guaranteeing
+ * coverage across all 5 football categories before adding bonus slots.
+ * When `recentIds` is provided (Unlimited mode), unseen prompts are prioritized
+ * before wrapping around to recently played prompts.
  */
 export function selectBalancedPrompts(
   allPrompts: readonly FootballPrompt[],
   seed: number,
   count: number = ROUNDS_PER_MATCH,
+  recentIds?: readonly string[],
 ): FootballPrompt[] {
   const rng = mulberry32(seed);
+  const recentSet = new Set(recentIds ?? []);
   const byCategory = new Map<CategoryId, FootballPrompt[]>();
 
   for (const p of allPrompts) {
@@ -67,20 +86,21 @@ export function selectBalancedPrompts(
   const chosen: FootballPrompt[] = [];
   const chosenIds = new Set<string>();
 
-  // First pass: one prompt from each category in shuffled order
+  // First pass: one prompt from each category in shuffled order (unseen first when recentIds provided)
   const catOrder = seededShuffle(Array.from(byCategory.keys()), rng);
   for (const cat of catOrder) {
     if (chosen.length >= count) break;
-    const pool = seededShuffle(byCategory.get(cat) ?? [], rng);
+    const pool = prioritizeUnseen(byCategory.get(cat) ?? [], recentSet, rng);
     if (pool.length > 0) {
       chosen.push(pool[0]);
       chosenIds.add(pool[0].id);
     }
   }
 
-  // Second pass: fill remaining slots from unused prompts
-  const remaining = seededShuffle(
+  // Second pass: fill remaining slots from unused prompts (unseen first when recentIds provided)
+  const remaining = prioritizeUnseen(
     allPrompts.filter((p) => !chosenIds.has(p.id)),
+    recentSet,
     rng,
   );
   for (const p of remaining) {
@@ -92,6 +112,9 @@ export function selectBalancedPrompts(
   return seededShuffle(chosen, rng);
 }
 
+/**
+ * Always deterministic by `dateKey` and never affected by `recentIds`.
+ */
 export function getDailyPrompts(
   allPrompts: readonly FootballPrompt[],
   dateKey: string,
@@ -154,8 +177,94 @@ export function getCategoryPrompts(
   allPrompts: readonly FootballPrompt[],
   category: CategoryId,
   seed: number,
+  recentIds?: readonly string[],
 ): FootballPrompt[] {
   const rng = mulberry32(seed);
+  const recentSet = new Set(recentIds ?? []);
   const matching = allPrompts.filter((p) => p.category === category);
-  return seededShuffle(matching, rng).slice(0, Math.min(ROUNDS_PER_MATCH, matching.length));
+  return prioritizeUnseen(matching, recentSet, rng).slice(
+    0,
+    Math.min(ROUNDS_PER_MATCH, matching.length),
+  );
+}
+
+function buildBalancedWaveDeck(
+  prompts: readonly FootballPrompt[],
+  rng: () => number,
+  lastCategory?: CategoryId,
+): FootballPrompt[] {
+  if (prompts.length === 0) return [];
+
+  const byCategory = new Map<CategoryId, FootballPrompt[]>();
+  for (const p of prompts) {
+    const bucket = byCategory.get(p.category) ?? [];
+    bucket.push(p);
+    byCategory.set(p.category, bucket);
+  }
+
+  for (const [cat, bucket] of byCategory.entries()) {
+    byCategory.set(cat, seededShuffle(bucket, rng));
+  }
+
+  const deck: FootballPrompt[] = [];
+  let prevCat: CategoryId | undefined = lastCategory;
+
+  while (true) {
+    const activeCats = Array.from(byCategory.entries())
+      .filter(([, bucket]) => bucket.length > 0)
+      .map(([cat]) => cat);
+    if (activeCats.length === 0) break;
+
+    const waveOrder = seededShuffle(activeCats, rng);
+    if (prevCat && waveOrder.length > 1 && waveOrder[0] === prevCat) {
+      const swapIdx = waveOrder.length - 1;
+      [waveOrder[0], waveOrder[swapIdx]] = [waveOrder[swapIdx], waveOrder[0]];
+    }
+
+    for (const cat of waveOrder) {
+      const bucket = byCategory.get(cat);
+      const nextPrompt = bucket?.pop();
+      if (nextPrompt) {
+        deck.push(nextPrompt);
+        prevCat = cat;
+      }
+    }
+  }
+
+  return deck;
+}
+
+/**
+ * Builds a full Sudden Death (Knockout Cup) deck containing every prompt once,
+ * ordered unseen-first and dealt in category-balanced waves.
+ */
+export function getSuddenDeathDeck(
+  allPrompts: readonly FootballPrompt[],
+  seed: number,
+  recentIds?: readonly string[],
+): FootballPrompt[] {
+  const rng = mulberry32(seed);
+  const recentSet = new Set(recentIds ?? []);
+
+  if (recentSet.size === 0) {
+    return buildBalancedWaveDeck(allPrompts, rng);
+  }
+
+  const unseen = allPrompts.filter((p) => !recentSet.has(p.id));
+  const seen = allPrompts.filter((p) => recentSet.has(p.id));
+  const unseenDeck = buildBalancedWaveDeck(unseen, rng);
+  const lastUnseenCat = unseenDeck[unseenDeck.length - 1]?.category;
+  const seenDeck = buildBalancedWaveDeck(seen, rng, lastUnseenCat);
+
+  return [...unseenDeck, ...seenDeck];
+}
+
+/**
+ * Sudden Death answer timer: starts at 25s and tightens by -1s every 3 rounds
+ * survived, down to a 15s floor.
+ */
+export function getSuddenDeathSeconds(roundIndex: number): number {
+  const safeIndex = Math.max(0, Math.floor(roundIndex));
+  const reduction = Math.floor(safeIndex / SUDDEN_DEATH_STEP_ROUNDS);
+  return Math.max(SUDDEN_DEATH_MIN_SECONDS, ANSWER_SECONDS - reduction);
 }
