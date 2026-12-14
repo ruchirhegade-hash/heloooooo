@@ -1,0 +1,1319 @@
+[
+  {
+    "id": "daily-african-wc-nations-2026-12-14",
+    "category": "world-cup",
+    "prompt": "Name an African country that has qualified for the FIFA Men's World Cup",
+    "answers": [
+      {
+        "display": "Morocco",
+        "tier": "tap-in",
+        "fact": "First African semi-finalist in 2022."
+      },
+      {
+        "display": "Nigeria",
+        "tier": "tap-in",
+        "fact": "Six World Cup appearances."
+      },
+      {
+        "display": "Cameroon",
+        "tier": "tap-in",
+        "fact": "Eight World Cup appearances — African record."
+      },
+      {
+        "display": "Senegal",
+        "tier": "tap-in",
+        "fact": "Quarter-finalists in 2002."
+      },
+      {
+        "display": "Ghana",
+        "tier": "tap-in",
+        "fact": "Quarter-finalists in 2010."
+      },
+      {
+        "display": "Ivory Coast",
+        "tier": "tap-in",
+        "aliases": [
+          "Cote dIvoire"
+        ],
+        "fact": "Three consecutive tournaments (2006, 2010, 2014)."
+      },
+      {
+        "display": "Egypt",
+        "tier": "too-clever",
+        "fact": "First African team ever to play at a World Cup (1934)!"
+      },
+      {
+        "display": "South Africa",
+        "tier": "too-clever",
+        "fact": "First African host nation in 2010."
+      },
+      {
+        "display": "Algeria",
+        "tier": "squad",
+        "fact": "Beat West Germany in 1982 and reached the Round of 16 in 2014."
+      },
+      {
+        "display": "Tunisia",
+        "tier": "cult-hero",
+        "fact": "First African nation to win a World Cup match (1978)."
+      },
+      {
+        "display": "Angola",
+        "tier": "deep-cut",
+        "fact": "Qualified for Germany 2006 and drew with Mexico and Iran."
+      },
+      {
+        "display": "Togo",
+        "tier": "krillion",
+        "fact": "Qualified for Germany 2006 led by Emmanuel Adebayor."
+      },
+      {
+        "display": "DR Congo",
+        "tier": "krillion",
+        "aliases": [
+          "Zaire",
+          "DRC",
+          "Democratic Republic of the Congo"
+        ],
+        "fact": "Qualified as Zaire in 1974 — first Sub-Saharan African nation at a World Cup!"
+      }
+    ]
+  },
+  {
+    "id": "daily-ucl-final-scorers-2026-12-14",
+    "category": "champions-league",
+    "prompt": "Name a player who has scored in a UEFA Champions League Final (since 1992-93)",
+    "answers": [
+      {
+        "display": "Cristiano Ronaldo",
+        "tier": "tap-in",
+        "aliases": [
+          "Ronaldo",
+          "CR7"
+        ],
+        "fact": "Scored in three Champions League finals (2008, 2014, 2017)."
+      },
+      {
+        "display": "Lionel Messi",
+        "tier": "tap-in",
+        "aliases": [
+          "Messi"
+        ],
+        "fact": "Scored in the 2009 and 2011 finals against Man United."
+      },
+      {
+        "display": "Gareth Bale",
+        "tier": "tap-in",
+        "aliases": [
+          "Bale"
+        ],
+        "fact": "Scored in 2014 and netted an overhead kick in 2018."
+      },
+      {
+        "display": "Vinícius Júnior",
+        "tier": "tap-in",
+        "aliases": [
+          "Vinicius Jr",
+          "Vinicius",
+          "Vini Jr"
+        ],
+        "fact": "Scored in both the 2022 and 2024 finals for Real Madrid."
+      },
+      {
+        "display": "Zinedine Zidane",
+        "tier": "tap-in",
+        "aliases": [
+          "Zidane",
+          "Zizou"
+        ],
+        "fact": "That immortal Hampden Park volley in 2002."
+      },
+      {
+        "display": "Sergio Ramos",
+        "tier": "tap-in",
+        "aliases": [
+          "Ramos"
+        ],
+        "fact": "92:48 header in 2014 and opener in 2016."
+      },
+      {
+        "display": "Didier Drogba",
+        "tier": "tap-in",
+        "aliases": [
+          "Drogba"
+        ],
+        "fact": "88th-minute equalizer in Munich 2012."
+      },
+      {
+        "display": "Mohamed Salah",
+        "tier": "tap-in",
+        "aliases": [
+          "Salah"
+        ],
+        "fact": "Converted a 2nd-minute penalty in 2019."
+      },
+      {
+        "display": "Divock Origi",
+        "tier": "too-clever",
+        "aliases": [
+          "Origi"
+        ],
+        "fact": "Sealed Liverpool’s 2019 triumph in Madrid — instant cult answer."
+      },
+      {
+        "display": "Rodri",
+        "tier": "too-clever",
+        "fact": "Scored the lone winner in Man City’s 2023 treble final."
+      },
+      {
+        "display": "Kai Havertz",
+        "tier": "squad",
+        "aliases": [
+          "Havertz"
+        ],
+        "fact": "Scored Chelsea’s 2021 winner in Porto."
+      },
+      {
+        "display": "Kingsley Coman",
+        "tier": "squad",
+        "aliases": [
+          "Coman"
+        ],
+        "fact": "Headed Bayern’s 2020 winner against his boyhood club PSG."
+      },
+      {
+        "display": "Arjen Robben",
+        "tier": "squad",
+        "aliases": [
+          "Robben"
+        ],
+        "fact": "89th-minute winner at Wembley in 2013."
+      },
+      {
+        "display": "Steven Gerrard",
+        "tier": "squad",
+        "aliases": [
+          "Gerrard"
+        ],
+        "fact": "Sparked the Miracle of Istanbul in 2005."
+      },
+      {
+        "display": "Samuel Eto’o",
+        "tier": "squad",
+        "aliases": [
+          "Etoo",
+          "Samuel Etoo"
+        ],
+        "fact": "Scored in both the 2006 and 2009 finals for Barcelona."
+      },
+      {
+        "display": "Diego Milito",
+        "tier": "squad",
+        "aliases": [
+          "Milito"
+        ],
+        "fact": "Scored both goals in Inter’s 2010 final win."
+      },
+      {
+        "display": "Raúl",
+        "tier": "squad",
+        "aliases": [
+          "Raul",
+          "Raul Gonzalez"
+        ],
+        "fact": "Scored in the 2000 and 2002 finals."
+      },
+      {
+        "display": "Filippo Inzaghi",
+        "tier": "squad",
+        "aliases": [
+          "Inzaghi"
+        ],
+        "fact": "Scored both goals in Milan’s 2007 revenge win."
+      },
+      {
+        "display": "Dani Carvajal",
+        "tier": "squad",
+        "aliases": [
+          "Carvajal"
+        ],
+        "fact": "Headed the opener at Wembley in 2024."
+      },
+      {
+        "display": "Désiré Doué",
+        "tier": "squad",
+        "aliases": [
+          "Doue",
+          "Desire Doue"
+        ],
+        "fact": "Scored twice in PSG’s 5-0 demolition of Inter in 2025."
+      },
+      {
+        "display": "Ole Gunnar Solskjær",
+        "tier": "cult-hero",
+        "aliases": [
+          "Solskjaer"
+        ],
+        "fact": "Poked home Man United’s 93rd-minute 1999 winner."
+      },
+      {
+        "display": "Teddy Sheringham",
+        "tier": "cult-hero",
+        "aliases": [
+          "Sheringham"
+        ],
+        "fact": "Equalized in stoppage time at Camp Nou in 1999."
+      },
+      {
+        "display": "Mario Mandžukić",
+        "tier": "cult-hero",
+        "aliases": [
+          "Mandzukic"
+        ],
+        "fact": "Scored in 2013 and an overhead kick in 2017."
+      },
+      {
+        "display": "Frank Lampard",
+        "tier": "cult-hero",
+        "aliases": [
+          "Lampard"
+        ],
+        "fact": "Scored Chelsea’s equalizer in Moscow 2008."
+      },
+      {
+        "display": "Hernán Crespo",
+        "tier": "cult-hero",
+        "aliases": [
+          "Crespo"
+        ],
+        "fact": "Scored twice in the first half of Istanbul 2005."
+      },
+      {
+        "display": "Paolo Maldini",
+        "tier": "cult-hero",
+        "aliases": [
+          "Maldini"
+        ],
+        "fact": "Scored after 50 seconds in the 2005 final."
+      },
+      {
+        "display": "Juliano Belletti",
+        "tier": "cult-hero",
+        "aliases": [
+          "Belletti"
+        ],
+        "fact": "Scored Barcelona’s 2006 winner in Paris."
+      },
+      {
+        "display": "Sol Campbell",
+        "tier": "cult-hero",
+        "aliases": [
+          "Campbell"
+        ],
+        "fact": "Headed 10-man Arsenal ahead in the 2006 final."
+      },
+      {
+        "display": "Patrick Kluivert",
+        "tier": "cult-hero",
+        "aliases": [
+          "Kluivert"
+        ],
+        "fact": "Scored Ajax’s 1995 winner at age 18!"
+      },
+      {
+        "display": "Lars Ricken",
+        "tier": "deep-cut",
+        "aliases": [
+          "Ricken"
+        ],
+        "fact": "Lobbed Peruzzi 16 seconds after coming on in 1997."
+      },
+      {
+        "display": "Karl-Heinz Riedle",
+        "tier": "deep-cut",
+        "aliases": [
+          "Riedle"
+        ],
+        "fact": "Scored twice in Dortmund’s 1997 win."
+      },
+      {
+        "display": "Daniele Massaro",
+        "tier": "deep-cut",
+        "aliases": [
+          "Massaro"
+        ],
+        "fact": "Scored twice in Milan’s 4-0 win over Barcelona in 1994."
+      },
+      {
+        "display": "Dejan Savićević",
+        "tier": "deep-cut",
+        "aliases": [
+          "Savicevic"
+        ],
+        "fact": "Unforgettable lob over Zubizarreta in 1994."
+      },
+      {
+        "display": "Predrag Mijatović",
+        "tier": "deep-cut",
+        "aliases": [
+          "Mijatovic"
+        ],
+        "fact": "Ended Real Madrid’s 32-year European Cup drought in 1998."
+      },
+      {
+        "display": "Steve McManaman",
+        "tier": "deep-cut",
+        "aliases": [
+          "McManaman"
+        ],
+        "fact": "Scissor-kicked Madrid’s second goal in 2000."
+      },
+      {
+        "display": "Vladimír Šmicer",
+        "tier": "deep-cut",
+        "aliases": [
+          "Smicer",
+          "Vladimir Smicer"
+        ],
+        "fact": "Scored Liverpool’s second goal in Istanbul on his final appearance."
+      },
+      {
+        "display": "Basile Boli",
+        "tier": "krillion",
+        "aliases": [
+          "Boli"
+        ],
+        "fact": "Headed Marseille’s winner in the first rebranded UCL final in 1993!"
+      },
+      {
+        "display": "Carlos Alberto",
+        "tier": "krillion",
+        "aliases": [
+          "Carlos Alberto Gomes"
+        ],
+        "fact": "Teenage midfielder who opened the scoring for Porto in 2004!"
+      },
+      {
+        "display": "Dmitri Alenichev",
+        "tier": "krillion",
+        "aliases": [
+          "Alenichev"
+        ],
+        "fact": "Scored Porto’s third in 2004 — and scored in the 2003 UEFA Cup Final too!"
+      },
+      {
+        "display": "Yannick Carrasco",
+        "tier": "krillion",
+        "aliases": [
+          "Carrasco"
+        ],
+        "fact": "Equalized for Atlético Madrid in the 2016 Milan final."
+      }
+    ]
+  },
+  {
+    "id": "daily-pl-winning-managers-2026-12-14",
+    "category": "premier-league",
+    "prompt": "Name a manager who has won the English Premier League (since 1992-93)",
+    "answers": [
+      {
+        "display": "Alex Ferguson",
+        "tier": "tap-in",
+        "aliases": [
+          "Sir Alex Ferguson",
+          "Ferguson",
+          "Fergie"
+        ],
+        "fact": "Record 13 Premier League titles."
+      },
+      {
+        "display": "Pep Guardiola",
+        "tier": "tap-in",
+        "aliases": [
+          "Guardiola",
+          "Pep"
+        ],
+        "fact": "Six Premier League titles with Man City."
+      },
+      {
+        "display": "José Mourinho",
+        "tier": "tap-in",
+        "aliases": [
+          "Mourinho",
+          "Jose Mourinho"
+        ],
+        "fact": "Three titles with Chelsea (2005, 2006, 2015)."
+      },
+      {
+        "display": "Arsène Wenger",
+        "tier": "tap-in",
+        "aliases": [
+          "Wenger",
+          "Arsene Wenger"
+        ],
+        "fact": "Three titles including the 2003-04 Invincibles."
+      },
+      {
+        "display": "Jürgen Klopp",
+        "tier": "tap-in",
+        "aliases": [
+          "Klopp",
+          "Jurgen Klopp"
+        ],
+        "fact": "Ended Liverpool’s 30-year wait in 2019-20."
+      },
+      {
+        "display": "Claudio Ranieri",
+        "tier": "too-clever",
+        "aliases": [
+          "Ranieri"
+        ],
+        "fact": "5000-1 Leicester City miracle in 2015-16."
+      },
+      {
+        "display": "Kenny Dalglish",
+        "tier": "too-clever",
+        "aliases": [
+          "Dalglish",
+          "Sir Kenny Dalglish"
+        ],
+        "fact": "Guided Blackburn Rovers to the 1994-95 Premier League."
+      },
+      {
+        "display": "Carlo Ancelotti",
+        "tier": "squad",
+        "aliases": [
+          "Ancelotti"
+        ],
+        "fact": "Won the 2009-10 Double with Chelsea (103 goals)."
+      },
+      {
+        "display": "Antonio Conte",
+        "tier": "deep-cut",
+        "aliases": [
+          "Conte"
+        ],
+        "fact": "3-4-3 revolution won Chelsea the 2016-17 title."
+      },
+      {
+        "display": "Arne Slot",
+        "tier": "squad",
+        "aliases": [
+          "Slot"
+        ],
+        "fact": "Won the 2024-25 Premier League in his debut season at Liverpool."
+      },
+      {
+        "display": "Mikel Arteta",
+        "tier": "squad",
+        "aliases": [
+          "Arteta"
+        ],
+        "fact": "Delivered Arsenal’s 2025-26 Premier League title."
+      },
+      {
+        "display": "Roberto Mancini",
+        "tier": "krillion",
+        "aliases": [
+          "Mancini"
+        ],
+        "fact": "Won Man City’s dramatic 2011-12 title on Agüeroooooo day."
+      },
+      {
+        "display": "Manuel Pellegrini",
+        "tier": "krillion",
+        "aliases": [
+          "Pellegrini"
+        ],
+        "fact": "First non-European manager to win the Premier League (Man City, 2013-14)!"
+      }
+    ]
+  },
+  {
+    "id": "daily-juve-and-milan-2026-12-14",
+    "category": "icons-lore",
+    "prompt": "Name a player who played senior football for BOTH Juventus and AC Milan",
+    "answers": [
+      {
+        "display": "Andrea Pirlo",
+        "tier": "tap-in",
+        "aliases": [
+          "Pirlo"
+        ],
+        "fact": "Ten years at Milan before four straight Scudetti at Juventus."
+      },
+      {
+        "display": "Zlatan Ibrahimović",
+        "tier": "tap-in",
+        "aliases": [
+          "Zlatan",
+          "Ibrahimovic"
+        ],
+        "fact": "Starred for Juventus, Inter, and AC Milan."
+      },
+      {
+        "display": "Filippo Inzaghi",
+        "tier": "tap-in",
+        "aliases": [
+          "Inzaghi"
+        ],
+        "fact": "Moved from Juve to Milan in 2001 and won two UCLs."
+      },
+      {
+        "display": "Roberto Baggio",
+        "tier": "tap-in",
+        "aliases": [
+          "Baggio"
+        ],
+        "fact": "Won Scudetti back-to-back with Juventus (1995) and Milan (1996)."
+      },
+      {
+        "display": "Leonardo Bonucci",
+        "tier": "too-clever",
+        "aliases": [
+          "Bonucci"
+        ],
+        "fact": "Left Juve to captain Milan for one season, then went straight back to Juve!"
+      },
+      {
+        "display": "Gonzalo Higuaín",
+        "tier": "too-clever",
+        "aliases": [
+          "Higuain",
+          "Gonzalo Higuain"
+        ],
+        "fact": "Loaned from Juventus to AC Milan in 2018-19."
+      },
+      {
+        "display": "Edgar Davids",
+        "tier": "squad",
+        "aliases": [
+          "Davids"
+        ],
+        "fact": "Struggled at Milan before becoming a midfield icon at Juve."
+      },
+      {
+        "display": "Gianluca Zambrotta",
+        "tier": "squad",
+        "aliases": [
+          "Zambrotta"
+        ],
+        "fact": "Seven years at Juve, four at Milan."
+      },
+      {
+        "display": "Paolo Rossi",
+        "tier": "squad",
+        "aliases": [
+          "Rossi"
+        ],
+        "fact": "Won the 1985 European Cup with Juve then played a season for Milan."
+      },
+      {
+        "display": "Álvaro Morata",
+        "tier": "squad",
+        "aliases": [
+          "Morata",
+          "Alvaro Morata"
+        ],
+        "fact": "Two spells at Juventus before joining AC Milan in 2024."
+      },
+      {
+        "display": "Pierre Kalulu",
+        "tier": "cult-hero",
+        "aliases": [
+          "Kalulu"
+        ],
+        "fact": "Won the 2022 Scudetto with Milan before moving to Juventus."
+      },
+      {
+        "display": "Mattia De Sciglio",
+        "tier": "cult-hero",
+        "aliases": [
+          "De Sciglio"
+        ],
+        "fact": "Milan youth product who spent seven years on Juve’s books."
+      },
+      {
+        "display": "Christian Abbiati",
+        "tier": "cult-hero",
+        "aliases": [
+          "Abbiati"
+        ],
+        "fact": "Long-time Milan keeper who spent a season on loan at Juve in 2005-06!"
+      },
+      {
+        "display": "Alessandro Matri",
+        "tier": "deep-cut",
+        "aliases": [
+          "Matri"
+        ],
+        "fact": "Played for both Milan and Juventus."
+      },
+      {
+        "display": "Patrick Vieira",
+        "tier": "deep-cut",
+        "aliases": [
+          "Vieira"
+        ],
+        "fact": "Started at AC Milan (1995-96) and played for Juve in 2005-06."
+      },
+      {
+        "display": "Emerson",
+        "tier": "deep-cut",
+        "aliases": [
+          "Emerson Ferreira"
+        ],
+        "fact": "Played for Juve (2004-06) and AC Milan (2007-09)."
+      },
+      {
+        "display": "Aldo Serena",
+        "tier": "krillion",
+        "aliases": [
+          "Serena"
+        ],
+        "fact": "Played for Juventus, AC Milan, Inter, AND Torino!"
+      },
+      {
+        "display": "Fabio Capello",
+        "tier": "krillion",
+        "aliases": [
+          "Capello"
+        ],
+        "fact": "Won Scudetti as a midfielder with BOTH Juventus and AC Milan!"
+      },
+      {
+        "display": "Romeo Benetti",
+        "tier": "krillion",
+        "aliases": [
+          "Benetti"
+        ],
+        "fact": "Tough-tackling 1970s Italy midfielder who starred for both clubs."
+      }
+    ]
+  },
+  {
+    "id": "daily-french-el-clasico-2026-12-14",
+    "category": "icons-lore",
+    "prompt": "Name a French player who has played senior football for Real Madrid or Barcelona",
+    "answers": [
+      {
+        "display": "Zinedine Zidane",
+        "tier": "tap-in",
+        "aliases": [
+          "Zidane",
+          "Zizou"
+        ],
+        "fact": "Real Madrid Galáctico icon."
+      },
+      {
+        "display": "Karim Benzema",
+        "tier": "tap-in",
+        "aliases": [
+          "Benzema"
+        ],
+        "fact": "Second all-time top scorer for Real Madrid."
+      },
+      {
+        "display": "Kylian Mbappé",
+        "tier": "tap-in",
+        "aliases": [
+          "Mbappe"
+        ],
+        "fact": "Real Madrid superstar."
+      },
+      {
+        "display": "Thierry Henry",
+        "tier": "tap-in",
+        "aliases": [
+          "Henry"
+        ],
+        "fact": "Won the 2009 treble with Barcelona."
+      },
+      {
+        "display": "Ousmane Dembélé",
+        "tier": "tap-in",
+        "aliases": [
+          "Dembele",
+          "Ousmane Dembele"
+        ],
+        "fact": "Six seasons at Barcelona."
+      },
+      {
+        "display": "Antoine Griezmann",
+        "tier": "tap-in",
+        "aliases": [
+          "Griezmann"
+        ],
+        "fact": "Barcelona (2019-2021)."
+      },
+      {
+        "display": "Julien Faubert",
+        "tier": "too-clever",
+        "aliases": [
+          "Faubert"
+        ],
+        "fact": "Bizarre 2009 West Ham loan to Real Madrid where he was pictured napping on the bench!"
+      },
+      {
+        "display": "Raphaël Varane",
+        "tier": "squad",
+        "aliases": [
+          "Varane"
+        ],
+        "fact": "Four Champions Leagues at Real Madrid."
+      },
+      {
+        "display": "Eduardo Camavinga",
+        "tier": "squad",
+        "aliases": [
+          "Camavinga"
+        ],
+        "fact": "Real Madrid midfielder."
+      },
+      {
+        "display": "Aurélien Tchouaméni",
+        "tier": "squad",
+        "aliases": [
+          "Tchouameni",
+          "Aurelien Tchouameni"
+        ],
+        "fact": "Real Madrid midfielder."
+      },
+      {
+        "display": "Ferland Mendy",
+        "tier": "squad",
+        "aliases": [
+          "Mendy"
+        ],
+        "fact": "Two-time UCL winner at Real Madrid."
+      },
+      {
+        "display": "Jules Koundé",
+        "tier": "squad",
+        "aliases": [
+          "Kounde",
+          "Jules Kounde"
+        ],
+        "fact": "Barcelona defender."
+      },
+      {
+        "display": "Eric Abidal",
+        "tier": "squad",
+        "aliases": [
+          "Abidal"
+        ],
+        "fact": "Lifted the 2011 Champions League trophy at Wembley for Barcelona."
+      },
+      {
+        "display": "Claude Makélélé",
+        "tier": "squad",
+        "aliases": [
+          "Makelele",
+          "Claude Makelele"
+        ],
+        "fact": "Unsung engine of Real Madrid’s Galácticos."
+      },
+      {
+        "display": "Samuel Umtiti",
+        "tier": "cult-hero",
+        "aliases": [
+          "Umtiti"
+        ],
+        "fact": "Barcelona centre-back (2016-2023)."
+      },
+      {
+        "display": "Clément Lenglet",
+        "tier": "cult-hero",
+        "aliases": [
+          "Lenglet"
+        ],
+        "fact": "Over 150 appearances for Barcelona."
+      },
+      {
+        "display": "Ludovic Giuly",
+        "tier": "cult-hero",
+        "aliases": [
+          "Giuly"
+        ],
+        "fact": "Scored the semi-final winner against Milan in Barca’s 2006 UCL run."
+      },
+      {
+        "display": "Lilian Thuram",
+        "tier": "cult-hero",
+        "aliases": [
+          "Thuram"
+        ],
+        "fact": "Two seasons at Barcelona (2006-2008)."
+      },
+      {
+        "display": "Nicolas Anelka",
+        "tier": "cult-hero",
+        "aliases": [
+          "Anelka"
+        ],
+        "fact": "Won the 2000 Champions League with Real Madrid."
+      },
+      {
+        "display": "Raymond Kopa",
+        "tier": "cult-hero",
+        "aliases": [
+          "Kopa"
+        ],
+        "fact": "Three European Cups and the 1958 Ballon d’Or at Real Madrid."
+      },
+      {
+        "display": "Lassana Diarra",
+        "tier": "cult-hero",
+        "aliases": [
+          "Diarra",
+          "Lass Diarra"
+        ],
+        "fact": "Wore #10 at Real Madrid."
+      },
+      {
+        "display": "Jérémy Mathieu",
+        "tier": "deep-cut",
+        "aliases": [
+          "Mathieu",
+          "Jeremy Mathieu"
+        ],
+        "fact": "Scored a crucial El Clásico header in Barca’s 2015 treble season."
+      },
+      {
+        "display": "Lucas Digne",
+        "tier": "deep-cut",
+        "aliases": [
+          "Digne"
+        ],
+        "fact": "Two seasons at Barcelona (2016-2018)."
+      },
+      {
+        "display": "Christian Karembeu",
+        "tier": "deep-cut",
+        "aliases": [
+          "Karembeu"
+        ],
+        "fact": "Two Champions Leagues with Real Madrid (1998, 2000)."
+      },
+      {
+        "display": "Emmanuel Petit",
+        "tier": "deep-cut",
+        "aliases": [
+          "Petit"
+        ],
+        "fact": "Spent the 2000-01 season at Barcelona."
+      },
+      {
+        "display": "Laurent Blanc",
+        "tier": "deep-cut",
+        "aliases": [
+          "Blanc"
+        ],
+        "fact": "Played one season at Barcelona in 1996-97."
+      },
+      {
+        "display": "Christophe Dugarry",
+        "tier": "krillion",
+        "aliases": [
+          "Dugarry"
+        ],
+        "fact": "Played 7 La Liga games for Barcelona in 1997-98 before winning the World Cup!"
+      },
+      {
+        "display": "Philippe Christanval",
+        "tier": "krillion",
+        "aliases": [
+          "Christanval"
+        ],
+        "fact": "Played two seasons at Barcelona (2001-2003)."
+      },
+      {
+        "display": "Jean-Clair Todibo",
+        "tier": "krillion",
+        "aliases": [
+          "Todibo"
+        ],
+        "fact": "Made 4 La Liga appearances for Barcelona (2019-2020)."
+      },
+      {
+        "display": "Frédéric Déhu",
+        "tier": "krillion",
+        "aliases": [
+          "Dehu",
+          "Frederic Dehu"
+        ],
+        "fact": "French defender who played for Barcelona in 1999-2000."
+      }
+    ]
+  },
+  {
+    "id": "daily-ligue-1-winners-2026-12-14",
+    "category": "clubs-leagues",
+    "prompt": "Name a club that has won French Ligue 1 / Division 1",
+    "answers": [
+      {
+        "display": "Paris Saint-Germain",
+        "tier": "tap-in",
+        "aliases": [
+          "PSG"
+        ],
+        "fact": "Record French champions."
+      },
+      {
+        "display": "Marseille",
+        "tier": "tap-in",
+        "aliases": [
+          "Olympique de Marseille",
+          "OM"
+        ],
+        "fact": "Nine-time French champions."
+      },
+      {
+        "display": "Lyon",
+        "tier": "tap-in",
+        "aliases": [
+          "Olympique Lyonnais",
+          "OL"
+        ],
+        "fact": "Seven consecutive titles (2002-2008)."
+      },
+      {
+        "display": "AS Monaco",
+        "tier": "tap-in",
+        "aliases": [
+          "Monaco"
+        ],
+        "fact": "Eight French titles, including Mbappé’s 2017 breakout."
+      },
+      {
+        "display": "Montpellier",
+        "tier": "too-clever",
+        "fact": "Shock 2011-12 champions ahead of PSG."
+      },
+      {
+        "display": "Lille",
+        "tier": "too-clever",
+        "aliases": [
+          "LOSC",
+          "LOSC Lille"
+        ],
+        "fact": "Four titles, including pipping PSG in 2020-21."
+      },
+      {
+        "display": "Saint-Étienne",
+        "tier": "squad",
+        "aliases": [
+          "Saint Etienne",
+          "ASSE"
+        ],
+        "fact": "Ten-time champions — dominant in the 1960s and 70s."
+      },
+      {
+        "display": "Nantes",
+        "tier": "squad",
+        "fact": "Eight French league titles."
+      },
+      {
+        "display": "Bordeaux",
+        "tier": "squad",
+        "aliases": [
+          "Girondins de Bordeaux"
+        ],
+        "fact": "Six-time champions, last in 2008-09."
+      },
+      {
+        "display": "Stade de Reims",
+        "tier": "cult-hero",
+        "aliases": [
+          "Reims"
+        ],
+        "fact": "Six titles in the 1940s–1960s."
+      },
+      {
+        "display": "Nice",
+        "tier": "cult-hero",
+        "aliases": [
+          "OGC Nice"
+        ],
+        "fact": "Four French titles in the 1950s."
+      },
+      {
+        "display": "RC Lens",
+        "tier": "cult-hero",
+        "aliases": [
+          "Lens"
+        ],
+        "fact": "Won the 1997-98 title."
+      },
+      {
+        "display": "Auxerre",
+        "tier": "cult-hero",
+        "fact": "Guy Roux’s 1995-96 double winners."
+      },
+      {
+        "display": "Strasbourg",
+        "tier": "deep-cut",
+        "aliases": [
+          "RC Strasbourg"
+        ],
+        "fact": "Won Ligue 1 in 1978-79."
+      },
+      {
+        "display": "Sochaux",
+        "tier": "deep-cut",
+        "fact": "Peugeot’s club won in 1935 and 1938."
+      },
+      {
+        "display": "Racing Club de France",
+        "tier": "deep-cut",
+        "aliases": [
+          "RC Paris",
+          "Racing Paris"
+        ],
+        "fact": "Won the 1935-36 French title."
+      },
+      {
+        "display": "FC Sète",
+        "tier": "krillion",
+        "aliases": [
+          "Sete",
+          "FC Sete 34"
+        ],
+        "fact": "Two-time French champions (1934 & 1939)!"
+      },
+      {
+        "display": "CO Roubaix-Tourcoing",
+        "tier": "krillion",
+        "aliases": [
+          "Roubaix-Tourcoing",
+          "Roubaix"
+        ],
+        "fact": "Won the 1946-47 title."
+      },
+      {
+        "display": "Olympique Lillois",
+        "tier": "krillion",
+        "fact": "Won the very first French professional championship in 1932-33!"
+      }
+    ]
+  },
+  {
+    "id": "daily-club-world-cup-2026-12-14",
+    "category": "clubs-leagues",
+    "prompt": "Name a club that has won the FIFA Club World Cup or Intercontinental Cup",
+    "answers": [
+      {
+        "display": "Real Madrid",
+        "tier": "tap-in",
+        "fact": "Record world club champions."
+      },
+      {
+        "display": "Barcelona",
+        "tier": "tap-in",
+        "aliases": [
+          "Barca"
+        ],
+        "fact": "Three-time Club World Cup champions."
+      },
+      {
+        "display": "Bayern Munich",
+        "tier": "tap-in",
+        "aliases": [
+          "Bayern"
+        ],
+        "fact": "Four-time world champions."
+      },
+      {
+        "display": "AC Milan",
+        "tier": "tap-in",
+        "aliases": [
+          "Milan"
+        ],
+        "fact": "Four-time world champions."
+      },
+      {
+        "display": "Manchester United",
+        "tier": "tap-in",
+        "aliases": [
+          "Man United",
+          "Man Utd"
+        ],
+        "fact": "Won in 1999 and 2008."
+      },
+      {
+        "display": "Liverpool",
+        "tier": "tap-in",
+        "fact": "Won the 2019 Club World Cup in Qatar."
+      },
+      {
+        "display": "Chelsea",
+        "tier": "tap-in",
+        "fact": "Won the Club World Cup in 2021 and 2025."
+      },
+      {
+        "display": "Manchester City",
+        "tier": "tap-in",
+        "aliases": [
+          "Man City"
+        ],
+        "fact": "Won the 2023 Club World Cup."
+      },
+      {
+        "display": "Corinthians",
+        "tier": "too-clever",
+        "fact": "Beat Chelsea 1-0 in 2012 (and won the 2000 edition) — famous non-European pull."
+      },
+      {
+        "display": "Internacional",
+        "tier": "too-clever",
+        "fact": "Beat Ronaldinho’s Barcelona 1-0 in 2006!"
+      },
+      {
+        "display": "Inter Milan",
+        "tier": "squad",
+        "aliases": [
+          "Inter",
+          "Internazionale"
+        ],
+        "fact": "Three-time world champions (1964, 1965, 2010)."
+      },
+      {
+        "display": "Juventus",
+        "tier": "squad",
+        "aliases": [
+          "Juve"
+        ],
+        "fact": "Won in 1985 and 1996."
+      },
+      {
+        "display": "Boca Juniors",
+        "tier": "squad",
+        "aliases": [
+          "Boca"
+        ],
+        "fact": "Three-time Intercontinental Cup champions."
+      },
+      {
+        "display": "São Paulo",
+        "tier": "squad",
+        "aliases": [
+          "Sao Paulo"
+        ],
+        "fact": "Three-time world champions (1992, 1993, 2005)."
+      },
+      {
+        "display": "Santos",
+        "tier": "squad",
+        "fact": "Pelé’s Santos won in 1962 and 1963."
+      },
+      {
+        "display": "Ajax",
+        "tier": "squad",
+        "fact": "Won in 1972 and 1995."
+      },
+      {
+        "display": "Peñarol",
+        "tier": "cult-hero",
+        "aliases": [
+          "Penarol"
+        ],
+        "fact": "Three-time Intercontinental Cup champions."
+      },
+      {
+        "display": "Nacional",
+        "tier": "cult-hero",
+        "fact": "Three-time Intercontinental Cup champions."
+      },
+      {
+        "display": "Independiente",
+        "tier": "cult-hero",
+        "fact": "Won in 1973 and 1984."
+      },
+      {
+        "display": "Flamengo",
+        "tier": "cult-hero",
+        "fact": "Zico’s Flamengo beat Liverpool 3-0 in 1981."
+      },
+      {
+        "display": "River Plate",
+        "tier": "cult-hero",
+        "aliases": [
+          "River"
+        ],
+        "fact": "Won in 1986."
+      },
+      {
+        "display": "Porto",
+        "tier": "cult-hero",
+        "fact": "Won in 1987 and 2004."
+      },
+      {
+        "display": "Borussia Dortmund",
+        "tier": "cult-hero",
+        "aliases": [
+          "Dortmund",
+          "BVB"
+        ],
+        "fact": "Beat Cruzeiro 2-0 in Tokyo in 1997."
+      },
+      {
+        "display": "Atlético Madrid",
+        "tier": "deep-cut",
+        "aliases": [
+          "Atletico Madrid",
+          "Atletico",
+          "Atleti"
+        ],
+        "fact": "Won the 1974 Intercontinental Cup despite NOT winning the European Cup!"
+      },
+      {
+        "display": "Feyenoord",
+        "tier": "deep-cut",
+        "fact": "Won in 1970."
+      },
+      {
+        "display": "Grêmio",
+        "tier": "deep-cut",
+        "aliases": [
+          "Gremio"
+        ],
+        "fact": "Beat Hamburg 2-1 in 1983."
+      },
+      {
+        "display": "Estudiantes",
+        "tier": "deep-cut",
+        "fact": "Beat Man United in 1968."
+      },
+      {
+        "display": "Red Star Belgrade",
+        "tier": "deep-cut",
+        "aliases": [
+          "Crvena Zvezda"
+        ],
+        "fact": "Beat Colo-Colo 3-0 in Tokyo in 1991."
+      },
+      {
+        "display": "Racing Club",
+        "tier": "krillion",
+        "aliases": [
+          "Racing"
+        ],
+        "fact": "Beat Celtic in the brutal 1967 Battle of Montevideo!"
+      },
+      {
+        "display": "Olimpia",
+        "tier": "krillion",
+        "fact": "Paraguayan winners over Malmö in 1979!"
+      },
+      {
+        "display": "Vélez Sarsfield",
+        "tier": "krillion",
+        "aliases": [
+          "Velez Sarsfield",
+          "Velez"
+        ],
+        "fact": "Shocked Fabio Capello’s AC Milan 2-0 in Tokyo in 1994!"
+      }
+    ]
+  }
+]

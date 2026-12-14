@@ -45,10 +45,8 @@ export function buildShareText(
     header = `KRILLION FC — ${mode.label}`;
   } else if (mode.kind === 'category') {
     header = `KRILLION FC — ${mode.label}`;
-  } else if (mode.kind === 'sudden-death') {
-    header = 'KRILLION FC — Sudden Death (Knockout Cup)';
   } else {
-    header = 'KRILLION FC — Unlimited Dive';
+    header = 'KRILLION FC — Sudden Death (Knockout Cup)';
   }
 
   if (options.isUntimed) {

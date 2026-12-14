@@ -1082,25 +1082,6 @@ svg {
   flex-shrink: 0;
 }
 
-.penalty-flash {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--danger);
-  color: #ffffff;
-  opacity: 0;
-  transform: translateY(-2px);
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.penalty-flash.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .clock-badge {
   font-family: var(--font-mono);
   font-size: 0.96rem;

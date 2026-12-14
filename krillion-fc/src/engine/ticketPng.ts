@@ -42,8 +42,6 @@ function getModeSubtitle(mode: GameMode): string {
       return `CATEGORY · ${mode.label.toUpperCase()}`;
     case 'sudden-death':
       return 'SUDDEN DEATH · KNOCKOUT CUP';
-    case 'unlimited':
-      return 'UNLIMITED DIVE';
   }
 }
 
@@ -57,8 +55,6 @@ function getFileSlug(mode: GameMode): string {
       return `krillion-fc-${mode.category}.png`;
     case 'sudden-death':
       return 'krillion-fc-sudden-death.png';
-    case 'unlimited':
-      return 'krillion-fc-unlimited.png';
   }
 }
 

@@ -8,7 +8,6 @@ import {
   PREVIEW_SECONDS,
   TIER_ORDER,
   TIERS,
-  WRONG_PENALTY_SECONDS,
 } from './engine/constants.ts';
 import {
   getArchivePacks,
@@ -18,7 +17,6 @@ import {
   getMatchdayNumber,
   getSuddenDeathDeck,
   getSuddenDeathSeconds,
-  selectBalancedPrompts,
 } from './engine/daily.ts';
 import { evaluateAnswer, normalizeText } from './engine/matcher.ts';
 import { buildDailyRecordShareText, buildShareText, copyToClipboard } from './engine/share.ts';
@@ -102,7 +100,6 @@ let showHelpModal = false;
 let timerPausedByModal = false;
 let relaxedClock = false;
 let timerHandle: number | null = null;
-let penaltyFlashTimer: number | null = null;
 let lastTickMs = 0;
 let lastWholeSec = -1;
 let currentTension: MatchTension = 'idle';
@@ -211,12 +208,6 @@ function startDaily(): void {
   const matchdayNumber = getMatchdayNumber(dateKey);
   const prompts = getDailyPrompts(ALL_PROMPTS, dateKey);
   startMatch({ kind: 'daily', dateKey, matchdayNumber }, prompts);
-}
-
-function startUnlimited(): void {
-  const seed = Math.floor(Math.random() * 1_000_000_000) ^ Date.now();
-  const prompts = selectBalancedPrompts(ALL_PROMPTS, seed, undefined, stats.recentPromptIds);
-  startMatch({ kind: 'unlimited', seed }, prompts);
 }
 
 function startSuddenDeath(): void {
@@ -360,19 +351,6 @@ function updateClockDom(secs: number, totalSecs: number): void {
   }
 }
 
-function flashPenaltyIndicator(): void {
-  const el = document.getElementById('penalty-flash');
-  if (!el) return;
-  el.classList.add('show');
-  if (penaltyFlashTimer !== null) {
-    window.clearTimeout(penaltyFlashTimer);
-  }
-  penaltyFlashTimer = window.setTimeout(() => {
-    document.getElementById('penalty-flash')?.classList.remove('show');
-    penaltyFlashTimer = null;
-  }, 900);
-}
-
 function handleGuessAttempt(rawInput: string): void {
   if (state.kind !== 'playing' || state.phase !== 'answering') return;
 
@@ -397,7 +375,7 @@ function handleGuessAttempt(rawInput: string): void {
     sound.playNearMissHint();
     state.lastFeedback = {
       kind: 'near',
-      message: `Close on "${trimmed}" — check your spelling (no time penalty).`,
+      message: `Close on "${trimmed}" — check your spelling.`,
     };
     updateRetryUiInPlace(boxEl, inputEl, false);
     return;
@@ -412,25 +390,9 @@ function handleGuessAttempt(rawInput: string): void {
     state.wrongGuesses.push(trimmed);
   }
 
-  if (!state.untimed) {
-    state.answerRemainingMs = Math.max(0, state.answerRemainingMs - WRONG_PENALTY_SECONDS * 1000);
-    const secs = state.answerRemainingMs / 1000;
-    lastWholeSec = Math.ceil(secs);
-    updateClockDom(secs, state.roundSeconds);
-    flashPenaltyIndicator();
-    if (secs <= 5) {
-      setTension('urgent');
-    }
-    if (state.answerRemainingMs <= 0) {
-      lockRoundOutcome(evaluateAnswer(prompt, ''), true, true);
-      return;
-    }
-  }
-
-  const penaltyNote = !state.untimed ? ` (-${WRONG_PENALTY_SECONDS}s)` : '';
   state.lastFeedback = alreadyTried
-    ? { kind: 'wrong', message: `Already tried "${trimmed}"${penaltyNote} — try another answer.` }
-    : { kind: 'wrong', message: `Offside — "${trimmed}" isn't on the list${penaltyNote}. Keep typing.` };
+    ? { kind: 'wrong', message: `Already tried "${trimmed}" — try another answer.` }
+    : { kind: 'wrong', message: `Offside — "${trimmed}" isn't on the list. Keep typing.` };
 
   updateRetryUiInPlace(boxEl, inputEl, true);
 }
@@ -916,7 +878,6 @@ function renderHome(s: Extract<ScreenState, { kind: 'home' }>): string {
             <span>${dailyDone ? 'Replay Daily Matchday' : 'Play Daily Matchday'}</span>
             ${ICON_ARROW}
           </button>
-          <button class="btn-secondary" data-action="start-unlimited">Unlimited Dive</button>
           <button class="btn-knockout" data-action="start-sudden-death">Sudden Death</button>
         </div>
         ${
@@ -957,7 +918,7 @@ function renderHome(s: Extract<ScreenState, { kind: 'home' }>): string {
             <button class="pill-tab ${s.tab === 'categories' ? 'active' : ''}" data-action="set-tab" data-tab="categories">Categories</button>
             <button class="pill-tab ${s.tab === 'career' ? 'active' : ''}" data-action="set-tab" data-tab="career">Career</button>
           </div>
-          <label class="toggle-label" title="Disable the 25-second timer in Archive, Categories, and Unlimited modes (unranked)">
+          <label class="toggle-label" title="Disable the 25-second timer in Archive and Categories modes (unranked)">
             <input type="checkbox" id="relaxed-toggle" ${relaxedClock ? 'checked' : ''} />
             <span>Untimed practice</span>
           </label>
@@ -1049,7 +1010,6 @@ function renderPlaying(s: Extract<ScreenState, { kind: 'playing' }>): string {
               enterkeyhint="send"
             />
             <div class="clock-cluster">
-              <span class="penalty-flash" id="penalty-flash" aria-hidden="true">-${WRONG_PENALTY_SECONDS}s</span>
               <span id="clock-badge" class="clock-badge ${s.untimed ? 'untimed' : urgencyClass}">
                 ${s.untimed ? 'UNTIMED' : `${secs.toFixed(1)}s`}
               </span>
@@ -1066,7 +1026,7 @@ function renderPlaying(s: Extract<ScreenState, { kind: 'playing' }>): string {
               ? escapeHtml(s.lastFeedback.message)
               : s.untimed
                 ? 'Untimed practice — wrong guesses stay open. Typos auto-correct.'
-                : `Wrong guess costs -${WRONG_PENALTY_SECONDS}s (spelling near-misses are free).`
+                : 'Wrong guesses keep the clock running with no penalty. Typos auto-correct.'
           }
         </span>
         <div class="input-footer-right">
@@ -1220,13 +1180,7 @@ function renderContextualNextButton(mode: GameMode): string {
   if (mode.kind === 'sudden-death') {
     return `<button class="btn-knockout" data-action="start-sudden-death">Run Sudden Death again</button>`;
   }
-  if (mode.kind === 'daily') {
-    return `
-      <button class="btn-secondary" data-action="start-unlimited">Play Unlimited</button>
-      <button class="btn-knockout" data-action="start-sudden-death">Sudden Death</button>
-    `;
-  }
-  return `<button class="btn-secondary" data-action="start-unlimited">Play Unlimited again</button>`;
+  return `<button class="btn-knockout" data-action="start-sudden-death">Play Sudden Death</button>`;
 }
 
 function renderSummary(s: Extract<ScreenState, { kind: 'summary' }>): string {
@@ -1244,9 +1198,7 @@ function renderSummary(s: Extract<ScreenState, { kind: 'summary' }>): string {
         ? s.mode.label
         : s.mode.kind === 'category'
           ? s.mode.label
-          : s.mode.kind === 'sudden-death'
-            ? 'Sudden Death · Knockout Cup'
-            : 'Unlimited Dive';
+          : 'Sudden Death · Knockout Cup';
 
   let statusFlag = '';
   if (s.eliminatedReason === 'offside') {
@@ -1390,7 +1342,7 @@ function renderHelpModalDom(): void {
           Each matchday gives you seven open-ended football prompts and 25 seconds per prompt. Obvious tap-ins barely move the needle; obscure valid picks unleash better goals and take you toward 7,000 meters.
         </p>
         <p>
-          Wrong guesses do not end the round, but cost <strong>-${WRONG_PENALTY_SECONDS}s</strong> on the clock. Close spelling near-misses carry no penalty, and minor typos auto-correct automatically.
+          Wrong guesses do not end the round and never deduct time — keep typing until you land a valid pick or the whistle blows. Minor typos auto-correct automatically.
         </p>
         <p>
           Consecutive <strong>Cult Hero+</strong> picks build a <strong>Form Streak (+50m)</strong>, and landing one on attempt #1 earns a <strong>First-Touch (+50m)</strong> bonus. In <strong>Sudden Death</strong>, one Offside or two Too Clever yellow cards sends you off.
@@ -1485,9 +1437,6 @@ app.addEventListener('click', (e) => {
     }
     case 'start-daily':
       startDaily();
-      break;
-    case 'start-unlimited':
-      startUnlimited();
       break;
     case 'start-sudden-death':
       startSuddenDeath();

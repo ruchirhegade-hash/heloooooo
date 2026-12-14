@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PROMPTS } from '../src/data/index.ts';
+import { GENERATED_DAILY_SETS } from '../src/data/generatedDaily.ts';
 import { normalizeText } from '../src/engine/matcher.ts';
 import { CATEGORIES } from '../src/engine/constants.ts';
 import type { CategoryId } from '../src/types.ts';
@@ -46,6 +47,42 @@ describe('football prompt dataset integrity', () => {
             );
           }
           seen.set(norm, entry.display);
+        }
+      }
+    }
+  });
+
+  it('validates every midnight-generated daily 7-prompt set', () => {
+    const dates = Object.keys(GENERATED_DAILY_SETS);
+    expect(dates.length).toBeGreaterThanOrEqual(1);
+
+    for (const dateKey of dates) {
+      const prompts = GENERATED_DAILY_SETS[dateKey];
+      expect(prompts, `${dateKey} must have 7 prompts`).toHaveLength(7);
+
+      const seenIds = new Set<string>();
+      for (const prompt of prompts) {
+        expect(seenIds.has(prompt.id), `duplicate id ${prompt.id} in ${dateKey}`).toBe(false);
+        seenIds.add(prompt.id);
+        expect(prompt.hint, `${prompt.id} must not have hint`).toBeUndefined();
+
+        const tiers = new Set(prompt.answers.map((a) => a.tier));
+        expect(tiers.has('tap-in'), `${prompt.id} missing tap-in`).toBe(true);
+        expect(tiers.has('too-clever'), `${prompt.id} missing too-clever`).toBe(true);
+        expect(tiers.has('deep-cut'), `${prompt.id} missing deep-cut`).toBe(true);
+        expect(prompt.answers.filter((a) => a.tier === 'krillion').length).toBeGreaterThanOrEqual(2);
+
+        const seen = new Map<string, string>();
+        for (const entry of prompt.answers) {
+          for (const form of [entry.display, ...(entry.aliases ?? [])]) {
+            const norm = normalizeText(form);
+            expect(norm.length).toBeGreaterThan(0);
+            const prev = seen.get(norm);
+            if (prev && prev !== entry.display) {
+              throw new Error(`Collision in ${prompt.id}: "${norm}" -> "${prev}" vs "${entry.display}"`);
+            }
+            seen.set(norm, entry.display);
+          }
         }
       }
     }

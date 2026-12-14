@@ -69,7 +69,6 @@ export interface RoundOutcome {
 export type GameMode =
   | { kind: 'daily'; dateKey: string; matchdayNumber: number }
   | { kind: 'archive'; packIndex: number; label: string }
-  | { kind: 'unlimited'; seed: number }
   | { kind: 'category'; category: CategoryId; label: string }
   | { kind: 'sudden-death'; seed: number };
 

@@ -8,7 +8,8 @@
     "dev": "vite --port 4175",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4175",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:daily": "node scripts/generate-daily.mjs"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

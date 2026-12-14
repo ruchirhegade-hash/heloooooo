@@ -3,7 +3,6 @@ import type { CategoryId, DepthMilestone, TierId, TierMeta } from '../types.ts';
 export const ROUNDS_PER_MATCH = 7;
 export const PREVIEW_SECONDS = 3;
 export const ANSWER_SECONDS = 25;
-export const WRONG_PENALTY_SECONDS = 2.5;
 export const MAX_POINTS = ROUNDS_PER_MATCH * 100;
 export const MAX_DEPTH_METERS = MAX_POINTS * 10;
 

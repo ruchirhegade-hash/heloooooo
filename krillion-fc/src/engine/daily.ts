@@ -1,4 +1,5 @@
 import type { CategoryId, FootballPrompt } from '../types.ts';
+import { GENERATED_DAILY_SETS } from '../data/generatedDaily.ts';
 import { ANSWER_SECONDS, ROUNDS_PER_MATCH } from './constants.ts';
 
 const LAUNCH_DATE_UTC = Date.UTC(2026, 11, 1); // Dec 1, 2026 -> Matchday #1
@@ -114,11 +115,17 @@ export function selectBalancedPrompts(
 
 /**
  * Always deterministic by `dateKey` and never affected by `recentIds`.
+ * Serves the midnight-generated 7-prompt drop when present for `dateKey`,
+ * falling back to the deterministic balanced selector otherwise.
  */
 export function getDailyPrompts(
   allPrompts: readonly FootballPrompt[],
   dateKey: string,
 ): FootballPrompt[] {
+  const generated = GENERATED_DAILY_SETS[dateKey];
+  if (generated && generated.length === ROUNDS_PER_MATCH) {
+    return generated;
+  }
   const seed = hashString(`krillion-fc-daily:${dateKey}`);
   return selectBalancedPrompts(allPrompts, seed, ROUNDS_PER_MATCH);
 }
