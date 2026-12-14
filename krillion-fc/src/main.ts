@@ -11,7 +11,6 @@ import {
 } from './engine/constants.ts';
 import {
   getArchivePacks,
-  getCategoryPrompts,
   getDailyPrompts,
   getLocalDateKey,
   getMatchdayNumber,
@@ -25,7 +24,6 @@ import { getActiveStreak, loadStats, recordGameResult, recordRecentPrompts } fro
 import { sound } from './audio.ts';
 import { PitchScene, type MatchTension } from './pitchScene.ts';
 import type {
-  CategoryId,
   FootballPrompt,
   GameMode,
   PlayerStats,
@@ -34,12 +32,12 @@ import type {
   ValidTierId,
 } from './types.ts';
 
-type HomeTab = 'archive' | 'categories' | 'career';
+type ModalKind = 'help' | 'archive' | 'career';
 type CopyState = 'idle' | 'copied' | 'error';
 type PngState = 'idle' | 'saving' | 'saved' | 'error';
 
 type ScreenState =
-  | { kind: 'home'; tab: HomeTab }
+  | { kind: 'home' }
   | {
       kind: 'playing';
       mode: GameMode;
@@ -94,9 +92,9 @@ const ICON_CHECK = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" 
 const ICON_REPLAY = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 1 1.46 3.54"/><path d="M3 4.5V8h3.5"/></svg>`;
 const ICON_DOWNLOAD = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5"/><path d="M5 7.5L8 10.5l3-3"/><path d="M2.5 12.5h11"/></svg>`;
 
-let state: ScreenState = { kind: 'home', tab: 'archive' };
+let state: ScreenState = { kind: 'home' };
 let stats: PlayerStats = loadStats();
-let showHelpModal = false;
+let activeModal: ModalKind | null = null;
 let timerPausedByModal = false;
 let relaxedClock = false;
 let timerHandle: number | null = null;
@@ -220,13 +218,8 @@ function startArchive(packIndex: number): void {
   const packs = getArchivePacks(ALL_PROMPTS);
   const pack = packs[packIndex];
   if (!pack) return;
+  closeModal();
   startMatch({ kind: 'archive', packIndex, label: pack.title }, pack.prompts);
-}
-
-function startCategory(category: CategoryId): void {
-  const seed = Math.floor(Math.random() * 1_000_000_000) ^ Date.now();
-  const prompts = getCategoryPrompts(ALL_PROMPTS, category, seed, stats.recentPromptIds);
-  startMatch({ kind: 'category', category, label: CATEGORIES[category].label }, prompts);
 }
 
 function startPreviewTimer(playInitialBeep: boolean): void {
@@ -625,7 +618,8 @@ function advanceRound(): void {
 function goHome(): void {
   stopTimer();
   sound.stopReveal();
-  state = { kind: 'home', tab: 'archive' };
+  closeModal();
+  state = { kind: 'home' };
   pitchScene.setIdle();
   setTension('idle');
   render();
@@ -639,24 +633,24 @@ function toggleMuteInPlace(): void {
   }
 }
 
-function openHelpModal(): void {
-  if (showHelpModal) return;
-  showHelpModal = true;
-  if (state.kind === 'playing' && (state.phase === 'preview' || state.phase === 'answering')) {
+function openModal(kind: ModalKind): void {
+  const wasOpen = activeModal !== null;
+  activeModal = kind;
+  if (!wasOpen && state.kind === 'playing' && (state.phase === 'preview' || state.phase === 'answering')) {
     stopTimer();
     timerPausedByModal = true;
-  } else {
+  } else if (!wasOpen) {
     timerPausedByModal = false;
   }
-  renderHelpModalDom();
-  const closeBtn = modalRoot.querySelector<HTMLButtonElement>('[data-action="close-help"]');
+  renderModalDom();
+  const closeBtn = modalRoot.querySelector<HTMLButtonElement>('[data-action="close-modal"]');
   closeBtn?.focus();
 }
 
-function closeHelpModal(): void {
-  if (!showHelpModal) return;
-  showHelpModal = false;
-  renderHelpModalDom();
+function closeModal(): void {
+  if (activeModal === null) return;
+  activeModal = null;
+  renderModalDom();
 
   if (timerPausedByModal && state.kind === 'playing') {
     timerPausedByModal = false;
@@ -675,13 +669,15 @@ function renderNav(): string {
   const muted = sound.isMuted();
   return `
     <header class="nav">
-      <button class="brand" data-action="home" aria-label="Krillion FC Home">
+      <button class="brand" data-action="home" aria-label="Top Bins Home">
         ${ICON_CREST}
-        <span class="brand-name">Krillion FC</span>
+        <span class="brand-name">Top Bins</span>
       </button>
       <nav class="nav-links" aria-label="Primary">
         ${state.kind !== 'home' ? `<button class="nav-link" data-action="home">Home</button>` : ''}
-        <button class="nav-link" data-action="open-help">How it works</button>
+        <button class="nav-link" data-action="open-archive">Archive</button>
+        <button class="nav-link" data-action="open-career">Career</button>
+        <button class="nav-link" data-action="open-help">Rules</button>
         <button class="nav-link" id="mute-btn" data-action="toggle-mute">Sound: ${muted ? 'Off' : 'On'}</button>
       </nav>
     </header>
@@ -799,74 +795,13 @@ function renderCareerLedger(todayDateKey: string): string {
   `;
 }
 
-function renderHome(s: Extract<ScreenState, { kind: 'home' }>): string {
+function renderHome(): string {
   const dateKey = getLocalDateKey();
   const matchdayNum = getMatchdayNumber(dateKey);
   const dailyDone = stats.dailyHistory[dateKey];
-  const packs = getArchivePacks(ALL_PROMPTS);
-
-  let tabBody = '';
-  if (s.tab === 'archive') {
-    tabBody = `
-      <div class="index-list">
-        ${packs
-          .map((pack, i) => {
-            const pb = stats.archiveBest[pack.packIndex];
-            return `
-              <button class="index-row" data-action="start-archive" data-pack="${pack.packIndex}">
-                <div class="index-left">
-                  <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <div class="index-title">${escapeHtml(pack.title)}</div>
-                    <div class="index-sub">${escapeHtml(pack.subtitle)}</div>
-                  </div>
-                </div>
-                <div class="index-right">
-                  ${
-                    pb
-                      ? `<span class="row-badge cleared">Cleared · ${pb.bestDepth.toLocaleString()}m</span>`
-                      : ''
-                  }
-                  <span class="index-arrow">${ICON_ARROW}</span>
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-    `;
-  } else if (s.tab === 'categories') {
-    tabBody = `
-      <div class="index-list">
-        ${(Object.keys(CATEGORIES) as CategoryId[])
-          .map((catId, i) => {
-            const cat = CATEGORIES[catId];
-            const pb = stats.categoryBest[catId];
-            return `
-              <button class="index-row" data-action="start-category" data-category="${catId}">
-                <div class="index-left">
-                  <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <div class="index-title">${escapeHtml(cat.label)}</div>
-                    <div class="index-sub">Seven prompts focused solely on ${escapeHtml(cat.shortLabel.toLowerCase())}</div>
-                  </div>
-                </div>
-                <div class="index-right">
-                  ${pb ? `<span class="row-badge">Best ${pb.bestDepth.toLocaleString()}m</span>` : ''}
-                  <span class="index-arrow">${ICON_ARROW}</span>
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-    `;
-  } else {
-    tabBody = renderCareerLedger(dateKey);
-  }
 
   return `
-    <main class="home">
+    <main class="home home-clean">
       <section class="hero">
         <div class="hero-kicker">Matchday ${matchdayNum} · ${formatDateReadable(dateKey)}</div>
         <h1 class="hero-title">Know the game deeper.</h1>
@@ -909,21 +844,6 @@ function renderHome(s: Extract<ScreenState, { kind: 'home' }>): string {
             `;
           }).join('')}
         </div>
-      </section>
-
-      <section class="home-panel">
-        <div class="tabs-bar">
-          <div class="pill-tabs" role="tablist">
-            <button class="pill-tab ${s.tab === 'archive' ? 'active' : ''}" data-action="set-tab" data-tab="archive">Archive</button>
-            <button class="pill-tab ${s.tab === 'categories' ? 'active' : ''}" data-action="set-tab" data-tab="categories">Categories</button>
-            <button class="pill-tab ${s.tab === 'career' ? 'active' : ''}" data-action="set-tab" data-tab="career">Career</button>
-          </div>
-          <label class="toggle-label" title="Disable the 25-second timer in Archive and Categories modes (unranked)">
-            <input type="checkbox" id="relaxed-toggle" ${relaxedClock ? 'checked' : ''} />
-            <span>Untimed practice</span>
-          </label>
-        </div>
-        ${tabBody}
       </section>
     </main>
   `;
@@ -1173,10 +1093,6 @@ function renderContextualNextButton(mode: GameMode): string {
     }
     return `<button class="btn-secondary" data-action="start-archive" data-pack="${mode.packIndex}">Replay pack</button>`;
   }
-  if (mode.kind === 'category') {
-    const short = CATEGORIES[mode.category].shortLabel;
-    return `<button class="btn-secondary" data-action="start-category" data-category="${mode.category}">Play ${escapeHtml(short)} again</button>`;
-  }
   if (mode.kind === 'sudden-death') {
     return `<button class="btn-knockout" data-action="start-sudden-death">Run Sudden Death again</button>`;
   }
@@ -1196,9 +1112,7 @@ function renderSummary(s: Extract<ScreenState, { kind: 'summary' }>): string {
       ? `Matchday ${s.mode.matchdayNumber} · ${formatDateReadable(s.mode.dateKey)}`
       : s.mode.kind === 'archive'
         ? s.mode.label
-        : s.mode.kind === 'category'
-          ? s.mode.label
-          : 'Sudden Death · Knockout Cup';
+        : 'Sudden Death · Knockout Cup';
 
   let statusFlag = '';
   if (s.eliminatedReason === 'offside') {
@@ -1325,54 +1239,129 @@ function renderSummary(s: Extract<ScreenState, { kind: 'summary' }>): string {
   `;
 }
 
-function renderHelpModalDom(): void {
-  if (!showHelpModal) {
+function renderArchiveModalContent(): string {
+  const packs = getArchivePacks(ALL_PROMPTS);
+  return `
+    <div class="modal-head">
+      <h2>Matchday Archive</h2>
+      <button class="nav-link" data-action="close-modal" aria-label="Close">${ICON_CLOSE}</button>
+    </div>
+    <div class="modal-sub-bar">
+      <span class="modal-sub-copy">Curated 7-prompt matchdays from the vault.</span>
+      <label class="toggle-label" title="Disable the 25-second timer in Archive packs (unranked)">
+        <input type="checkbox" id="relaxed-toggle" ${relaxedClock ? 'checked' : ''} />
+        <span>Untimed practice</span>
+      </label>
+    </div>
+    <div class="index-list">
+      ${packs
+        .map((pack, i) => {
+          const pb = stats.archiveBest[pack.packIndex];
+          return `
+            <button class="index-row" data-action="start-archive" data-pack="${pack.packIndex}">
+              <div class="index-left">
+                <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <div class="index-title">${escapeHtml(pack.title)}</div>
+                  <div class="index-sub">${escapeHtml(pack.subtitle)}</div>
+                </div>
+              </div>
+              <div class="index-right">
+                ${
+                  pb
+                    ? `<span class="row-badge cleared">Cleared · ${pb.bestDepth.toLocaleString()}m</span>`
+                    : ''
+                }
+                <span class="index-arrow">${ICON_ARROW}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function renderModalDom(): void {
+  if (!activeModal) {
     modalRoot.innerHTML = '';
     return;
   }
 
+  let inner = '';
+  let ariaLabel = 'Dialog';
+  let modalClass = 'modal';
+
+  if (activeModal === 'archive') {
+    ariaLabel = 'Matchday Archive';
+    modalClass = 'modal modal-wide';
+    inner = renderArchiveModalContent();
+  } else if (activeModal === 'career') {
+    ariaLabel = 'Career Ledger';
+    modalClass = 'modal modal-wide';
+    inner = `
+      <div class="modal-head">
+        <h2>Career Ledger</h2>
+        <button class="nav-link" data-action="close-modal" aria-label="Close">${ICON_CLOSE}</button>
+      </div>
+      ${renderCareerLedger(getLocalDateKey())}
+    `;
+  } else {
+    ariaLabel = 'How Top Bins works';
+    inner = `
+      <div class="modal-head">
+        <h2>How it works</h2>
+        <button class="nav-link" data-action="close-modal" aria-label="Close">${ICON_CLOSE}</button>
+      </div>
+      <p>
+        Each matchday gives you seven open-ended football prompts and 25 seconds per prompt. Obvious tap-ins barely move the needle; obscure valid picks unleash better goals and take you toward 7,000 meters.
+      </p>
+      <p>
+        Wrong guesses do not end the round and never deduct time — keep typing until you land a valid pick or the whistle blows. Minor typos auto-correct automatically.
+      </p>
+      <p>
+        Consecutive <strong>Cult Hero+</strong> picks build a <strong>Form Streak (+50m)</strong>, and landing one on attempt #1 earns a <strong>First-Touch (+50m)</strong> bonus. In <strong>Sudden Death</strong>, one Offside or two Too Clever yellow cards sends you off.
+      </p>
+
+      <div class="tier-table">
+        ${TIER_ORDER.map((id) => {
+          const t = TIERS[id];
+          return `
+            <div class="tier-row" style="--tier-color:${t.color};--tier-ink:${t.inkColor}">
+              <span class="tier-row-pill">${escapeHtml(t.label)}</span>
+              <span class="tier-row-m">+${t.depthMeters}m</span>
+              <span class="tier-row-desc">${escapeHtml(t.verdict)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-primary" data-action="close-modal">Close</button>
+      </div>
+    `;
+  }
+
   modalRoot.innerHTML = `
-    <div class="modal-backdrop" data-action="close-help-backdrop">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="How Krillion FC works">
-        <div class="modal-head">
-          <h2>How it works</h2>
-          <button class="nav-link" data-action="close-help" aria-label="Close">${ICON_CLOSE}</button>
-        </div>
-        <p>
-          Each matchday gives you seven open-ended football prompts and 25 seconds per prompt. Obvious tap-ins barely move the needle; obscure valid picks unleash better goals and take you toward 7,000 meters.
-        </p>
-        <p>
-          Wrong guesses do not end the round and never deduct time — keep typing until you land a valid pick or the whistle blows. Minor typos auto-correct automatically.
-        </p>
-        <p>
-          Consecutive <strong>Cult Hero+</strong> picks build a <strong>Form Streak (+50m)</strong>, and landing one on attempt #1 earns a <strong>First-Touch (+50m)</strong> bonus. In <strong>Sudden Death</strong>, one Offside or two Too Clever yellow cards sends you off.
-        </p>
-
-        <div class="tier-table">
-          ${TIER_ORDER.map((id) => {
-            const t = TIERS[id];
-            return `
-              <div class="tier-row" style="--tier-color:${t.color};--tier-ink:${t.inkColor}">
-                <span class="tier-row-pill">${escapeHtml(t.label)}</span>
-                <span class="tier-row-m">+${t.depthMeters}m</span>
-                <span class="tier-row-desc">${escapeHtml(t.verdict)}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="modal-foot">
-          <button class="btn-primary" data-action="close-help">Close</button>
-        </div>
+    <div class="modal-backdrop" data-action="close-modal-backdrop">
+      <div class="${modalClass}" role="dialog" aria-modal="true" aria-label="${ariaLabel}">
+        ${inner}
       </div>
     </div>
   `;
+
+  const relaxedEl = document.getElementById('relaxed-toggle') as HTMLInputElement | null;
+  if (relaxedEl) {
+    relaxedEl.addEventListener('change', () => {
+      relaxedClock = relaxedEl.checked;
+    });
+  }
 }
 
 function render(): void {
   let body = '';
   if (state.kind === 'home') {
-    body = renderHome(state);
+    body = renderHome();
   } else if (state.kind === 'playing') {
     body = renderPlaying(state);
   } else {
@@ -1392,22 +1381,34 @@ function wireDomEvents(): void {
       handleGuessAttempt(input?.value ?? '');
     });
   }
-
-  const relaxedEl = document.getElementById('relaxed-toggle') as HTMLInputElement | null;
-  if (relaxedEl) {
-    relaxedEl.addEventListener('change', () => {
-      relaxedClock = relaxedEl.checked;
-    });
-  }
 }
 
 modalRoot.addEventListener('click', (e) => {
   const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
-  if (action === 'close-help-backdrop' && e.target !== target) return;
-  if (action === 'close-help' || action === 'close-help-backdrop') {
-    closeHelpModal();
+  if (action === 'close-modal-backdrop' && e.target !== target) return;
+  if (action === 'close-modal' || action === 'close-modal-backdrop') {
+    closeModal();
+  } else if (action === 'start-archive') {
+    startArchive(Number(target.dataset.pack ?? 0));
+  } else if (action === 'copy-daily-record') {
+    const dateKey = target.dataset.date;
+    if (!dateKey) return;
+    const rec = stats.dailyHistory[dateKey];
+    if (!rec) return;
+    const streak = getActiveStreak(stats, getLocalDateKey());
+    const text = buildDailyRecordShareText(rec, streak);
+    const labelEl = target.querySelector<HTMLElement>('[data-copy-label]') ?? target;
+    const originalText = labelEl.textContent ?? 'Copy';
+    void copyToClipboard(text).then((ok) => {
+      labelEl.textContent = ok ? 'Copied' : 'Failed';
+      window.setTimeout(() => {
+        if (labelEl.isConnected) {
+          labelEl.textContent = originalText;
+        }
+      }, 1800);
+    });
   }
 });
 
@@ -1424,17 +1425,15 @@ app.addEventListener('click', (e) => {
     case 'toggle-mute':
       toggleMuteInPlace();
       break;
+    case 'open-archive':
+      openModal('archive');
+      break;
+    case 'open-career':
+      openModal('career');
+      break;
     case 'open-help':
-      openHelpModal();
+      openModal('help');
       break;
-    case 'set-tab': {
-      const tab = target.dataset.tab as HomeTab | undefined;
-      if (state.kind === 'home' && tab) {
-        state.tab = tab;
-        render();
-      }
-      break;
-    }
     case 'start-daily':
       startDaily();
       break;
@@ -1444,11 +1443,6 @@ app.addEventListener('click', (e) => {
     case 'start-archive':
       startArchive(Number(target.dataset.pack ?? 0));
       break;
-    case 'start-category': {
-      const cat = target.dataset.category as CategoryId | undefined;
-      if (cat) startCategory(cat);
-      break;
-    }
     case 'skip-preview':
       enterAnsweringPhase();
       break;
@@ -1529,10 +1523,10 @@ app.addEventListener('click', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (showHelpModal) {
+  if (activeModal !== null) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeHelpModal();
+      closeModal();
     }
     return;
   }

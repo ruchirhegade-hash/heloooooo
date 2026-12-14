@@ -266,14 +266,6 @@ export function recordGameResult(stats: PlayerStats, params: RecordGameParams): 
     };
   }
 
-  if (params.mode?.kind === 'category') {
-    const prev = next.categoryBest[params.mode.category];
-    next.categoryBest[params.mode.category] = {
-      bestDepth: Math.max(prev?.bestDepth ?? 0, params.totalDepth),
-      matches: (prev?.matches ?? 0) + 1,
-    };
-  }
-
   if (isSuddenDeath) {
     const survived = params.survivedRounds ?? hits;
     next.bestSurvivalRounds = Math.max(next.bestSurvivalRounds, survived);

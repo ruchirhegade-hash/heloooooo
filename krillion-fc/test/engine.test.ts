@@ -233,7 +233,7 @@ describe('daily seeding, archive packs & share card', () => {
       { kind: 'daily', dateKey: '2026-12-13', matchdayNumber: 13 },
       outcomes,
     );
-    expect(card).toContain('KRILLION FC — Matchday #13 (2026-12-13)');
+    expect(card).toContain('TOP BINS — Matchday #13 (2026-12-13)');
     expect(card).toContain('Depth:');
     expect(card).not.toContain(prompts[0].answers[0].display);
   });

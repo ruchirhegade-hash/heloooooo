@@ -38,15 +38,13 @@ export function buildShareText(
   const krillions = outcomes.filter((o) => o.result.tier === 'krillion').length;
   const tiers = outcomes.map((o) => o.result.tier);
 
-  let header = 'KRILLION FC';
+  let header = 'TOP BINS';
   if (mode.kind === 'daily') {
-    header = `KRILLION FC — Matchday #${mode.matchdayNumber} (${mode.dateKey})`;
+    header = `TOP BINS — Matchday #${mode.matchdayNumber} (${mode.dateKey})`;
   } else if (mode.kind === 'archive') {
-    header = `KRILLION FC — ${mode.label}`;
-  } else if (mode.kind === 'category') {
-    header = `KRILLION FC — ${mode.label}`;
+    header = `TOP BINS — ${mode.label}`;
   } else {
-    header = 'KRILLION FC — Sudden Death (Knockout Cup)';
+    header = 'TOP BINS — Sudden Death (Knockout Cup)';
   }
 
   if (options.isUntimed) {
@@ -127,7 +125,7 @@ export function buildDailyRecordShareText(record: SavedDailyRecord, streak?: num
   });
 
   return [
-    `KRILLION FC — Matchday #${record.matchdayNumber} (${record.dateKey})`,
+    `TOP BINS — Matchday #${record.matchdayNumber} (${record.dateKey})`,
     `Depth: ${record.totalDepth.toLocaleString()}m / ${MAX_DEPTH_METERS.toLocaleString()}m · ${milestone.rank}`,
     statsParts.join(' · '),
     pipStrip,

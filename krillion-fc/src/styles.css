@@ -1630,6 +1630,28 @@ svg {
   padding: 24px 26px;
 }
 
+.modal-wide {
+  max-width: 660px;
+}
+
+.modal-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.modal-sub-copy {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.home-clean {
+  padding-top: 40px;
+}
+
 .modal-head {
   display: flex;
   align-items: center;

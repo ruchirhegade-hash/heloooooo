@@ -1637,7 +1637,7 @@ export class PitchScene {
     if (this.tension === 'answering') {
       return { text: 'IN PLAY  ·  DIG DEEP', textColor: '#94a3b8', borderColor: 'rgba(255,255,255,0.15)' };
     }
-    return { text: 'KRILLION FC  ·  FLOODLIT MATCHDAY', textColor: '#7c8ea3', borderColor: 'rgba(255,255,255,0.12)' };
+    return { text: 'TOP BINS  ·  FLOODLIT MATCHDAY', textColor: '#7c8ea3', borderColor: 'rgba(255,255,255,0.12)' };
   }
 
   private drawChalkArc(

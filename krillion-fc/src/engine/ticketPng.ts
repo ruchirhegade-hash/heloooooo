@@ -38,8 +38,6 @@ function getModeSubtitle(mode: GameMode): string {
       return `MATCHDAY #${mode.matchdayNumber} · ${formatDateUpper(mode.dateKey)}`;
     case 'archive':
       return `ARCHIVE · ${mode.label.toUpperCase()}`;
-    case 'category':
-      return `CATEGORY · ${mode.label.toUpperCase()}`;
     case 'sudden-death':
       return 'SUDDEN DEATH · KNOCKOUT CUP';
   }
@@ -48,13 +46,11 @@ function getModeSubtitle(mode: GameMode): string {
 function getFileSlug(mode: GameMode): string {
   switch (mode.kind) {
     case 'daily':
-      return `krillion-fc-matchday-${mode.matchdayNumber}-${mode.dateKey}.png`;
+      return `top-bins-matchday-${mode.matchdayNumber}-${mode.dateKey}.png`;
     case 'archive':
-      return `krillion-fc-archive-${mode.packIndex + 1}.png`;
-    case 'category':
-      return `krillion-fc-${mode.category}.png`;
+      return `top-bins-archive-${mode.packIndex + 1}.png`;
     case 'sudden-death':
-      return 'krillion-fc-sudden-death.png';
+      return 'top-bins-sudden-death.png';
   }
 }
 
@@ -179,7 +175,7 @@ export function renderMatchdayTicketCanvas(
   ctx.font = `500 32px ${FONT_SERIF}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Krillion FC', innerX + 48, headerY);
+  ctx.fillText('Top Bins', innerX + 48, headerY);
 
   ctx.fillStyle = COLORS.inkMuted;
   ctx.font = `500 18px ${FONT_MONO}`;
@@ -441,7 +437,7 @@ export function renderMatchdayTicketCanvas(
   ctx.font = `500 15px ${FONT_MONO}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('KRILLION FC · FOOTBALL OBSCURITY TRIVIA', innerX, footerRuleY + 42);
+  ctx.fillText('TOP BINS · FOOTBALL OBSCURITY TRIVIA', innerX, footerRuleY + 42);
 
   ctx.fillStyle = COLORS.inkSecondary;
   ctx.font = `500 18px ${FONT_SERIF}`;
