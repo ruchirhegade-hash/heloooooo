@@ -3,8 +3,10 @@ import { ALL_PROMPTS } from './data/index.ts';
 import {
   ANSWER_SECONDS,
   CATEGORIES,
+  DEPTH_MILESTONES,
   getDepthMilestone,
   getNextDepthMilestone,
+  MAX_DEPTH_METERS,
   PREVIEW_SECONDS,
   TIER_ORDER,
   TIERS,
@@ -849,6 +851,94 @@ function renderHome(): string {
   `;
 }
 
+function renderScoreDiagram(s: Extract<ScreenState, { kind: 'playing' }>): string {
+  const depthMeters = getCurrentDepth();
+  const milestone = getDepthMilestone(depthMeters);
+  const nextMilestone = getNextDepthMilestone(depthMeters);
+  const isSuddenDeath = s.mode.kind === 'sudden-death';
+  const scaleMax = isSuddenDeath
+    ? Math.max(3500, Math.ceil((depthMeters + 1000) / 1000) * 1000)
+    : MAX_DEPTH_METERS;
+
+  const lastOut = s.phase === 'reveal' ? s.currentOutcome : null;
+  const lastDelta = lastOut ? getOutcomeDepth(lastOut) : 0;
+  const lastTier = lastOut ? TIERS[lastOut.result.tier] : null;
+
+  const segmentsHtml = s.outcomes
+    .map((o, idx) => {
+      const d = getOutcomeDepth(o);
+      if (d <= 0) return '';
+      const pct = Math.min(100, (d / scaleMax) * 100);
+      const tm = TIERS[o.result.tier];
+      const isNewest = s.phase === 'reveal' && idx === s.outcomes.length - 1;
+      return `<span class="sd-seg ${isNewest ? 'newest' : ''}" style="width:${pct.toFixed(3)}%;--seg-color:${tm.color}" title="Round ${idx + 1}: ${escapeHtml(tm.label)} (+${d.toLocaleString()}m)"></span>`;
+    })
+    .join('');
+
+  const ticks = isSuddenDeath
+    ? [0, 0.25, 0.5, 0.75, 1].map((frac) => ({
+        depth: Math.round(scaleMax * frac),
+        pct: frac * 100,
+        label: frac === 0 ? '0' : `${(Math.round(scaleMax * frac) / 1000).toFixed(1).replace(/\.0$/, '')}k`,
+      }))
+    : [
+        ...DEPTH_MILESTONES.filter((m) => m.depth > 0).map((m) => ({
+          depth: m.depth,
+          pct: (m.depth / scaleMax) * 100,
+          label: `${(m.depth / 1000).toFixed(1).replace(/\.0$/, '')}k`,
+        })),
+        { depth: scaleMax, pct: 100, label: '7k' },
+      ];
+
+  const nextText = nextMilestone
+    ? `${(nextMilestone.depth - depthMeters).toLocaleString()}m to ${nextMilestone.rank}`
+    : 'Max rank reached';
+
+  return `
+    <section class="score-diagram" aria-label="Total score diagram: ${depthMeters.toLocaleString()} meters">
+      <div class="score-diagram-top">
+        <div class="score-readout">
+          <span class="score-label">Total Score</span>
+          <strong class="score-total">${depthMeters.toLocaleString()}m</strong>
+          ${!isSuddenDeath ? `<span class="score-cap">/ ${MAX_DEPTH_METERS.toLocaleString()}m</span>` : ''}
+          ${
+            lastOut && lastTier
+              ? `<span class="score-delta-pill" style="--tier-color:${lastTier.color};--tier-ink:${lastTier.inkColor}">${lastDelta > 0 ? `+${lastDelta.toLocaleString()}m` : '0m'}</span>`
+              : ''
+          }
+        </div>
+        <div class="score-rank-meta">
+          ${s.formStreak >= 2 ? `<span class="streak-chip">Form x${s.formStreak}</span>` : ''}
+          <span class="score-rank-name">${escapeHtml(milestone.rank)}</span>
+          <span class="score-next-name">${escapeHtml(nextText)}</span>
+        </div>
+      </div>
+
+      <div class="score-track-wrap">
+        <div class="score-track">
+          <div class="score-segs">${segmentsHtml}</div>
+          ${ticks
+            .filter((t) => t.pct > 0 && t.pct < 100)
+            .map(
+              (t) =>
+                `<span class="score-tick-mark ${depthMeters >= t.depth ? 'reached' : ''}" style="left:${t.pct.toFixed(2)}%"></span>`,
+            )
+            .join('')}
+        </div>
+        <div class="score-ruler" aria-hidden="true">
+          <span class="score-ruler-lbl reached" style="left:0%">0</span>
+          ${ticks
+            .map(
+              (t) =>
+                `<span class="score-ruler-lbl ${depthMeters >= t.depth ? 'reached' : ''} ${t.pct === 100 ? 'end' : ''}" style="left:${t.pct.toFixed(2)}%">${t.label}</span>`,
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 function renderPlaying(s: Extract<ScreenState, { kind: 'playing' }>): string {
   const prompt = s.prompts[s.roundIndex];
   const cat = CATEGORIES[prompt.category];
@@ -1061,11 +1151,11 @@ function renderPlaying(s: Extract<ScreenState, { kind: 'playing' }>): string {
       <div class="game-meta">
         ${leftHud}
         <div class="telemetry">
-          ${s.formStreak >= 2 ? `<span class="streak-chip">Form x${s.formStreak}</span>` : ''}
-          <span>Depth <strong>${depthMeters.toLocaleString()}m</strong></span>
-          ${!isReveal ? `<span class="telemetry-next">${escapeHtml(nextMilestoneText)}</span>` : ''}
+          <span class="telemetry-round">${isSuddenDeath ? `${s.roundSeconds}s clock` : `Round ${String(s.roundIndex + 1).padStart(2, '0')} / ${String(s.prompts.length).padStart(2, '0')}`}</span>
         </div>
       </div>
+
+      ${renderScoreDiagram(s)}
 
       ${
         isReveal
@@ -1073,7 +1163,6 @@ function renderPlaying(s: Extract<ScreenState, { kind: 'playing' }>): string {
           : `
             <div class="prompt-head-row">
               <div class="prompt-kicker">${escapeHtml(cat.label)}</div>
-              ${isSuddenDeath ? `<div class="prompt-kicker">${s.roundSeconds}s clock</div>` : ''}
             </div>
             <h1 class="prompt-title">${escapeHtml(prompt.prompt)}</h1>
           `
